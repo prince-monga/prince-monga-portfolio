@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: prince-monga-portfolio-api
+    name: prince-monga-portfolio
     runtime: node
     rootDir: backend
     buildCommand: npm ci --include=dev && npm run build
@@ -19,4 +19,4 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: CORS_ORIGINS
-        value: https://prince-monga.github.io
+        value: https://prince-monga-portfolio.vercel.app

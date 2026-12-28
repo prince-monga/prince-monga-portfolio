@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/v1/:path*", "destination": "https://prince-monga-portfolio.onrender.com/api/v1/:path*" },
     { "source": "/about", "destination": "/index.html" },
     { "source": "/projects", "destination": "/index.html" },
     { "source": "/projects/:slug", "destination": "/index.html" },
