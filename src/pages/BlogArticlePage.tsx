@@ -238,6 +238,10 @@ export default function BlogArticlePage() {
     () => publicApi.blog.get(slug!),
     [slug]
   )
+  const { data: relatedPostsData } = usePublicFetch(
+    () => publicApi.blog.list({ limit: 20 }),
+    []
+  )
 
   const staticPost = staticPosts.find(p =>
     p.slug === slug && p.status === 'published' && (contentSettings.demoMode || !p.isDemo)
@@ -286,10 +290,6 @@ export default function BlogArticlePage() {
   const readingTime = post?.reading_time_minutes ?? staticPost?.readingTimeMinutes ?? (content ? estimateReadingTime(content) : null)
   const coverImageUrl = extractCoverImage(content ?? '', post?.cover_image_url)
   const articleImages = post?.article_images ?? []
-  const { data: relatedPostsData } = usePublicFetch(
-    () => publicApi.blog.list({ limit: 20 }),
-    []
-  )
   const recentPosts = (relatedPostsData?.data ?? [])
     .filter(item => item.slug !== slug && item.status === 'published')
     .slice(0, 5)
