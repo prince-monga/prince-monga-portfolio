@@ -54,12 +54,6 @@ export const certifications = [
     url: 'https://tryhackme.com/p/princemonga',
   },
   {
-    id: 'cert-2',
-    title: 'Java Full Stack Development',
-    issuer: 'JSpiders Institute',
-    url: undefined,
-  },
-  {
     id: 'cert-3',
     title: 'Advanced Diploma in IT Management',
     issuer: 'Abhyas Academy',
