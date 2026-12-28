@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Search, Loader2 } from 'lucide-react'
+import { Search, Loader2, ArrowRight, Clock3, CalendarDays, TrendingUp, Tags } from 'lucide-react'
 import PageMeta from '../components/PageMeta'
 import { publicApi, type ApiBlogPost } from '../lib/publicApi'
 import { blogPosts as staticPosts, contentSettings } from '../data/content'
@@ -67,6 +67,20 @@ export default function BlogPage() {
   }, [allPosts, query, activeCategory])
 
   const hasContent = allPosts.length > 0
+  const sortedPosts = useMemo(
+    () => [...filtered].sort((a, b) =>
+      String(b.published_at ?? b.created_at ?? '').localeCompare(String(a.published_at ?? a.created_at ?? ''))
+    ),
+    [filtered]
+  )
+  const showFeatured = activeCategory === 'All' && query.trim() === '' && sortedPosts.length > 0
+  const featuredPost = showFeatured ? sortedPosts[0] : null
+  const articlePosts = showFeatured ? sortedPosts.slice(1) : sortedPosts
+  const recentPosts = [...allPosts]
+    .sort((a, b) =>
+      String(b.published_at ?? b.created_at ?? '').localeCompare(String(a.published_at ?? a.created_at ?? ''))
+    )
+    .slice(0, 5)
 
   return (
     <>
@@ -76,52 +90,42 @@ export default function BlogPage() {
         slug="blog"
       />
 
-      <main id="main-content" className="section-padding container-wide public-page-shell py-16">
-        <h1 className="page-title text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2 sm:text-4xl">
-          Writing
-        </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-8 max-w-xl">
-          Technical articles, learning notes, and personal reflections on software development
-          and the journey of building things.
-        </p>
+      <main id="main-content" className="section-padding container-wide public-page-shell blog-page-shell">
+        <header className="blog-masthead">
+          <div>
+            <p className="eyebrow mb-3">Notes / Engineering / Growth</p>
+            <h1 className="page-title">The Writing Desk</h1>
+          </div>
+          <p>
+            Practical lessons from full-stack development, cybersecurity, and the work of learning in public.
+          </p>
+        </header>
 
-        {/* Search */}
-        <div className="relative mb-6 max-w-sm">
-          <Search
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-600"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            placeholder="Search articles…"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            aria-label="Search articles"
-            className="w-full rounded-lg border border-neutral-200 bg-white/80 py-2.5 pl-9 pr-3 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-100 dark:placeholder-neutral-600 dark:focus:ring-blue-400"
-          />
-        </div>
+        <div className="blog-toolbar">
+          <div className="blog-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search articles..."
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              aria-label="Search articles"
+              className="blog-search-input"
+            />
+          </div>
 
-        {/* Category filters */}
-        <div
-          role="group"
-          aria-label="Filter by category"
-          className="flex flex-wrap gap-2 mb-8"
-        >
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              aria-pressed={activeCategory === cat}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                activeCategory === cat
-                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-900/20'
-                  : 'border border-neutral-200 bg-white/70 text-neutral-600 hover:border-blue-300 hover:text-blue-700 dark:border-neutral-800 dark:bg-neutral-900/70 dark:text-neutral-400 dark:hover:border-blue-500/40 dark:hover:text-blue-300'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          <div role="group" aria-label="Filter by category" className="blog-filters">
+            {categories.slice(0, 8).map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat}
+                className={activeCategory === cat ? 'blog-filter active' : 'blog-filter'}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
         {loading && (
@@ -155,79 +159,139 @@ export default function BlogPage() {
         )}
 
         {!loading && hasContent && (
-          <>
-            <p className="text-xs text-neutral-400 dark:text-neutral-600 mb-4 font-mono">
-              {filtered.length} article{filtered.length !== 1 ? 's' : ''}
-            </p>
-
-            {filtered.length === 0 ? (
-              <p className="text-sm text-neutral-400 dark:text-neutral-600 py-8">
-                No articles match your search.
-              </p>
-            ) : (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {filtered.map(post => (
-                  <article key={post.slug} className="interactive-card overflow-hidden rounded-xl border border-neutral-200 bg-white/85 dark:border-neutral-800 dark:bg-neutral-900/85">
-                    <div className="relative aspect-[16/8] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span aria-hidden="true" className="text-6xl font-semibold text-neutral-300 dark:text-neutral-700">
-                        {(post.category || 'W').slice(0, 1).toUpperCase()}
-                        </span>
-                        <span className="absolute bottom-3 left-4 font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                          {post.category || 'Writing'}
-                        </span>
-                      </div>
-                      {post.cover_image_url && (
+          sortedPosts.length === 0 ? (
+            <p className="blog-empty">No articles match your search.</p>
+          ) : (
+            <div className="blog-editorial-layout">
+              <div className="blog-main-column">
+                {featuredPost && (
+                  <article className="blog-featured-card">
+                    <Link
+                      to={`/blog/${featuredPost.slug}`}
+                      className="blog-featured-cover"
+                      aria-label={`Read ${featuredPost.title}`}
+                    >
+                      {featuredPost.cover_image_url ? (
                         <img
-                          src={post.cover_image_url}
-                          alt={post.cover_image_alt || post.title}
-                          loading="lazy"
-                          className="relative h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                          onError={event => { event.currentTarget.style.display = 'none' }}
+                          src={featuredPost.cover_image_url}
+                          alt={featuredPost.cover_image_alt || featuredPost.title}
+                          loading="eager"
                         />
+                      ) : (
+                        <div className="blog-featured-fallback">
+                          <span>{(featuredPost.category || 'Writing').slice(0, 1).toUpperCase()}</span>
+                        </div>
                       )}
-                    </div>
-                    <div className="p-5">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 text-xs">
-                        <span className="font-mono text-blue-600 dark:text-blue-400">{post.category}</span>
-                        {post.published_at && (
-                          <time dateTime={post.published_at} className="text-neutral-400 dark:text-neutral-500">
-                            {formatDate(post.published_at)}
-                          </time>
-                        )}
-                        {post.reading_time_minutes && (
-                          <span className="text-neutral-400 dark:text-neutral-500">{post.reading_time_minutes} min read</span>
-                        )}
-                        {post.is_demo && (
-                          <span className="ml-auto rounded-sm bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                            DEMO CONTENT
-                          </span>
-                        )}
+                    </Link>
+                    <div className="blog-featured-copy">
+                      <div className="blog-meta">
+                        <span>{featuredPost.category}</span>
+                        {featuredPost.published_at && <time dateTime={featuredPost.published_at}>{formatDate(featuredPost.published_at)}</time>}
+                        {featuredPost.reading_time_minutes && <span><Clock3 size={12} /> {featuredPost.reading_time_minutes} min</span>}
                       </div>
-                      <h2 className="text-lg font-semibold leading-snug text-neutral-900 dark:text-neutral-100">
-                        <Link to={`/blog/${post.slug}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                          {post.title}
-                        </Link>
-                      </h2>
-                      <p className="mt-2 mb-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                        {post.excerpt}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {post.tags.map(tag => (
-                          <span key={tag} className="rounded-sm bg-neutral-100 px-1.5 py-0.5 text-xs font-mono text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <Link to={`/blog/${post.slug}`} className="mt-5 inline-block text-sm font-medium text-blue-700 hover:underline dark:text-blue-400">
-                        Read article <span aria-hidden="true">→</span>
+                      <h2><Link to={`/blog/${featuredPost.slug}`}>{featuredPost.title}</Link></h2>
+                      <p>{featuredPost.excerpt}</p>
+                      <Link className="blog-read-link" to={`/blog/${featuredPost.slug}`}>
+                        Read featured article <ArrowRight size={14} />
                       </Link>
                     </div>
                   </article>
-                ))}
+                )}
+
+                <div className="blog-section-heading">
+                  <div>
+                    <p className="eyebrow">Latest stories</p>
+                    <h2>{activeCategory === 'All' ? 'Recent articles' : activeCategory}</h2>
+                  </div>
+                  <span>{sortedPosts.length} article{sortedPosts.length !== 1 ? 's' : ''}</span>
+                </div>
+
+                <div className="blog-article-list">
+                  {articlePosts.map((post, index) => (
+                    <article className="blog-article-row" key={post.slug}>
+                      <Link
+                        to={`/blog/${post.slug}`}
+                        className="blog-article-index"
+                        aria-label={`Read ${post.title}`}
+                      >
+                        {post.cover_image_url ? (
+                          <img
+                            src={post.cover_image_url}
+                            alt={post.cover_image_alt || post.title}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <>
+                            <span>{String(index + (featuredPost ? 2 : 1)).padStart(2, '0')}</span>
+                            <small>{post.category}</small>
+                          </>
+                        )}
+                      </Link>
+                      <div className="blog-article-copy">
+                        <div className="blog-meta">
+                          <span>{post.category}</span>
+                          {post.published_at && <time dateTime={post.published_at}><CalendarDays size={12} /> {formatDate(post.published_at)}</time>}
+                          {post.reading_time_minutes && <span><Clock3 size={12} /> {post.reading_time_minutes} min</span>}
+                        </div>
+                        <h2><Link to={`/blog/${post.slug}`}>{post.title}</Link></h2>
+                        <p>{post.excerpt}</p>
+                        <div className="blog-article-footer">
+                          <div className="blog-tags">
+                            {post.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}
+                          </div>
+                          <Link to={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>
+                            <ArrowRight size={16} />
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
-            )}
-          </>
+
+              <aside className="blog-sidebar" aria-label="Blog sidebar">
+                <section className="blog-sidebar-card blog-author-card">
+                  <p className="eyebrow">About the writer</p>
+                  <h2>Prince Monga</h2>
+                  <p>Developer and cybersecurity learner documenting practical work, lessons, and ideas.</p>
+                  <Link to="/about">More about me <ArrowRight size={13} /></Link>
+                </section>
+
+                <section className="blog-sidebar-card">
+                  <h2><TrendingUp size={15} /> Recent posts</h2>
+                  <ol className="blog-recent-list">
+                    {recentPosts.map((post, index) => (
+                      <li key={post.slug}>
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                        <div>
+                          <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+                          {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+
+                <section className="blog-sidebar-card">
+                  <h2><Tags size={15} /> Popular topics</h2>
+                  <div className="blog-topic-cloud">
+                    {categories.filter(cat => cat !== 'All').slice(0, 10).map(category => (
+                      <button
+                        key={category}
+                        type="button"
+                        onClick={() => {
+                          setQuery('')
+                          setActiveCategory(category)
+                        }}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </aside>
+            </div>
+          )
         )}
       </main>
     </>
