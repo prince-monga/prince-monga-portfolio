@@ -12,6 +12,9 @@ export default defineConfig(({ mode, command }) => {
   }
 
   return {
+  base: mode === 'production' && process.env.GITHUB_ACTIONS === 'true'
+    ? '/prince-monga-portfolio/'
+    : '/',
   plugins: [react()],
   server: {
     proxy: {
