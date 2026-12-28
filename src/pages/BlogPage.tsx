@@ -208,12 +208,8 @@ export default function BlogPage() {
 
                 <div className="blog-article-list">
                   {articlePosts.map((post, index) => (
-                    <article className="blog-article-row" key={post.slug}>
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="blog-article-index"
-                        aria-label={`Read ${post.title}`}
-                      >
+                    <article className="blog-grid-card" key={post.slug}>
+                      <Link to={`/blog/${post.slug}`} className="blog-grid-cover" aria-label={`Read ${post.title}`}>
                         {post.cover_image_url ? (
                           <img
                             src={post.cover_image_url}
@@ -221,13 +217,13 @@ export default function BlogPage() {
                             loading="lazy"
                           />
                         ) : (
-                          <>
-                            <span>{String(index + (featuredPost ? 2 : 1)).padStart(2, '0')}</span>
-                            <small>{post.category}</small>
-                          </>
+                          <div className="blog-grid-fallback">
+                            <span>{(post.category || 'Writing').slice(0, 1).toUpperCase()}</span>
+                            <small>{String(index + (featuredPost ? 2 : 1)).padStart(2, '0')}</small>
+                          </div>
                         )}
                       </Link>
-                      <div className="blog-article-copy">
+                      <div className="blog-grid-copy">
                         <div className="blog-meta">
                           <span>{post.category}</span>
                           {post.published_at && <time dateTime={post.published_at}><CalendarDays size={12} /> {formatDate(post.published_at)}</time>}
@@ -235,7 +231,7 @@ export default function BlogPage() {
                         </div>
                         <h2><Link to={`/blog/${post.slug}`}>{post.title}</Link></h2>
                         <p>{post.excerpt}</p>
-                        <div className="blog-article-footer">
+                        <div className="blog-grid-footer">
                           <div className="blog-tags">
                             {post.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}
                           </div>

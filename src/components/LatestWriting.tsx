@@ -55,45 +55,57 @@ export default function LatestWriting() {
         </div>
       ) : (
         <>
-          <div className="home-writing-grid">
-            {posts.map(post => (
-              <article key={post.id} className="home-writing-card interactive-card rounded-2xl p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="eyebrow text-[0.62rem]">
-                    {post.category}
-                  </span>
-                  {post.published_at && (
-                    <time
-                      dateTime={post.published_at}
-                      className="text-xs text-neutral-400 dark:text-neutral-500 ml-auto"
-                    >
-                      {formatDate(post.published_at)}
-                    </time>
+          <div className="home-writing-layout">
+            {posts[0] && (
+              <article className="home-writing-feature interactive-card">
+                <Link to={`/blog/${posts[0].slug}`} className="home-writing-feature-cover" aria-label={`Read ${posts[0].title}`}>
+                  {posts[0].cover_image_url ? (
+                    <ContentImage
+                      src={posts[0].cover_image_url}
+                      alt={posts[0].cover_image_alt || posts[0].title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="home-writing-fallback">
+                      <span>{(posts[0].category || 'Writing').slice(0, 1).toUpperCase()}</span>
+                    </div>
                   )}
-                </div>
-
-                <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
-                  <Link
-                    to={`/blog/${post.slug}`}
-                    className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                  >
-                    {post.title}
+                </Link>
+                <div className="home-writing-feature-copy">
+                  <div className="home-writing-meta">
+                    <span>{posts[0].category}</span>
+                    {posts[0].published_at && <time dateTime={posts[0].published_at}>{formatDate(posts[0].published_at)}</time>}
+                  </div>
+                  <h3>
+                    <Link to={`/blog/${posts[0].slug}`}>{posts[0].title}</Link>
+                  </h3>
+                  <p>{posts[0].excerpt}</p>
+                  <Link to={`/blog/${posts[0].slug}`} className="home-writing-read">
+                    Read article <ArrowRight size={14} />
                   </Link>
-                </h3>
-
-                {post.cover_image_url && (
-                  <ContentImage
-                    src={post.cover_image_url}
-                    alt={post.cover_image_alt || post.title}
-                    className="mt-3 aspect-[16/8] w-full max-w-md rounded-md bg-neutral-100 object-cover dark:bg-neutral-800"
-                  />
-                )}
-
-                <p className="mt-3 line-clamp-3 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  {post.excerpt}
-                </p>
+                </div>
               </article>
-            ))}
+            )}
+
+            <div className="home-writing-list">
+              {posts.slice(1, 4).map((post, index) => (
+                <article key={post.id} className="home-writing-list-card">
+                  <span className="home-writing-number">{String(index + 2).padStart(2, '0')}</span>
+                  <div>
+                    <div className="home-writing-meta">
+                      <span>{post.category}</span>
+                      {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
+                    </div>
+                    <h3>
+                      <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+                    </h3>
+                  </div>
+                  <Link to={`/blog/${post.slug}`} className="home-writing-arrow" aria-label={`Read ${post.title}`}>
+                    <ArrowRight size={15} />
+                  </Link>
+                </article>
+              ))}
+            </div>
           </div>
 
           <div className="mt-6 sm:hidden">
