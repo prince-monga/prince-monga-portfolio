@@ -12,6 +12,12 @@ function formatDate(iso: string) {
   })
 }
 
+function extractCoverImage(post: ApiBlogPost): string | null {
+  if (post.cover_image_url) return post.cover_image_url
+  const match = post.content.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/i)
+  return match?.[1] ?? null
+}
+
 export default function BlogPage() {
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
@@ -22,7 +28,12 @@ export default function BlogPage() {
 
   // Published API posts win on duplicate slugs; static demos fill missing previews.
   const allPosts = useMemo(() => {
-    const publishedApiPosts = (data?.data ?? []).filter(post => post.status === 'published')
+    const publishedApiPosts = (data?.data ?? [])
+      .filter(post => post.status === 'published')
+      .map(post => ({
+        ...post,
+        cover_image_url: extractCoverImage(post),
+      }))
     const apiSlugs = new Set(publishedApiPosts.map(post => post.slug))
     const staticPublished = staticPosts
       .filter(post => post.status === 'published' && (contentSettings.demoMode || !post.isDemo))

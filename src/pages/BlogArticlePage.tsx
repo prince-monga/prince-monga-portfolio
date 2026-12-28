@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Clock, Calendar, Loader2 } from 'lucide-react'
+import { ArrowLeft, Clock, Calendar, Loader2, ListTree, TrendingUp, Tags } from 'lucide-react'
 import PageMeta from '../components/PageMeta'
 import Breadcrumb from '../components/Breadcrumb'
 import { publicApi } from '../lib/publicApi'
@@ -15,6 +15,25 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-IN', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
+}
+
+function extractCoverImage(content: string, coverImageUrl?: string | null): string | undefined {
+  if (coverImageUrl) return coverImageUrl
+  const match = content.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/i)
+  return match?.[1]
+}
+
+function extractTableOfContents(content: string) {
+  return content
+    .split(/\r?\n/)
+    .map(line => line.match(/^#{2,3}\s+(.+)$/))
+    .filter((match): match is RegExpMatchArray => Boolean(match))
+    .map((match, index) => ({
+      id: `article-section-${index + 1}`,
+      title: match[1].replace(/[*_`]/g, '').trim(),
+      level: match[0].startsWith('###') ? 3 : 2,
+    }))
+    .slice(0, 12)
 }
 
 /** Render inline markdown: `code`, **bold**, *italic*, [text](url) */
@@ -85,6 +104,7 @@ function ArticleContent({ content }: { content: string }) {
   const blocks: string[] = []
   let current: string[] = []
   let fence: string | null = null
+  let headingIndex = 0
 
   for (const line of content.split(/\r?\n/)) {
     if (fence) {
@@ -134,9 +154,17 @@ function ArticleContent({ content }: { content: string }) {
         }
 
         // Headings
-        if (block.startsWith('### ')) return <h3 key={k} className="text-base font-semibold text-neutral-900 dark:text-neutral-100 mt-6 mb-1">{renderInline(block.slice(4))}</h3>
-        if (block.startsWith('## ')) return <h2 key={k} className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mt-8 mb-1">{renderInline(block.slice(3))}</h2>
-        if (block.startsWith('# ')) return <h2 key={k} className="text-xl font-bold text-neutral-900 dark:text-neutral-100 mt-8 mb-1">{renderInline(block.slice(2))}</h2>
+        if (block.startsWith('### ')) {
+          const id = `article-section-${++headingIndex}`
+          return <h3 id={id} key={k} className="text-base font-semibold text-neutral-900 dark:text-neutral-100 mt-6 mb-1">{renderInline(block.slice(4))}</h3>
+        }
+        if (block.startsWith('## ')) {
+          const id = `article-section-${++headingIndex}`
+          return <h2 id={id} key={k} className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mt-8 mb-1">{renderInline(block.slice(3))}</h2>
+        }
+        if (block.startsWith('# ')) {
+          return <h2 key={k} className="text-xl font-bold text-neutral-900 dark:text-neutral-100 mt-8 mb-1">{renderInline(block.slice(2))}</h2>
+        }
 
         // Blockquote
         if (block.startsWith('> ')) {
@@ -256,8 +284,16 @@ export default function BlogArticlePage() {
   const publishedAt = post?.published_at ?? staticPost?.date ?? null
   const content = post?.content ?? staticPost?.content ?? null
   const readingTime = post?.reading_time_minutes ?? staticPost?.readingTimeMinutes ?? (content ? estimateReadingTime(content) : null)
-  const coverImageUrl = post?.cover_image_url ?? undefined
+  const coverImageUrl = extractCoverImage(content ?? '', post?.cover_image_url)
   const articleImages = post?.article_images ?? []
+  const { data: relatedPostsData } = usePublicFetch(
+    () => publicApi.blog.list({ limit: 20 }),
+    []
+  )
+  const recentPosts = (relatedPostsData?.data ?? [])
+    .filter(item => item.slug !== slug && item.status === 'published')
+    .slice(0, 5)
+  const toc = extractTableOfContents(content ?? '')
 
   return (
     <>
@@ -271,7 +307,7 @@ export default function BlogArticlePage() {
         ogImage={coverImageUrl}
       />
 
-      <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
+      <main id="main-content" className="section-padding container-wide public-page-shell article-page-shell py-16">
         <Breadcrumb
           crumbs={[
             { label: 'Home', to: '/' },
@@ -279,8 +315,9 @@ export default function BlogArticlePage() {
             { label: title },
           ]}
         />
-
-        <header className="mb-8">
+        <div className="article-reading-layout">
+          <article className="article-reading-main">
+        <header className="article-reading-header">
           <div className="flex flex-wrap items-center gap-3 mb-3 text-xs text-neutral-400 dark:text-neutral-500">
             <span className="font-mono text-blue-600 dark:text-blue-400">{category}</span>
             {publishedAt && (
@@ -377,6 +414,49 @@ export default function BlogArticlePage() {
             </div>
           </section>
         )}
+          </article>
+
+          <aside className="article-sidebar" aria-label="Article sidebar">
+            {toc.length > 0 && (
+              <section className="article-sidebar-card">
+                <h2><ListTree size={15} /> In this article</h2>
+                <nav aria-label="Article contents">
+                  <ol>
+                    {toc.map(item => (
+                      <li key={item.id} className={item.level === 3 ? 'nested' : ''}>
+                        <a href={`#${item.id}`}>{item.title}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              </section>
+            )}
+
+            <section className="article-sidebar-card">
+              <h2><TrendingUp size={15} /> Recent writing</h2>
+              <ol className="article-recent-list">
+                {recentPosts.map((item, index) => (
+                  <li key={item.slug}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <div>
+                      <Link to={`/blog/${item.slug}`}>{item.title}</Link>
+                      {item.published_at && <time dateTime={item.published_at}>{formatDate(item.published_at)}</time>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {tags.length > 0 && (
+              <section className="article-sidebar-card">
+                <h2><Tags size={15} /> Topics</h2>
+                <div className="article-topic-list">
+                  {tags.map(tag => <span key={tag}>{tag}</span>)}
+                </div>
+              </section>
+            )}
+          </aside>
+        </div>
 
         <div className="mt-10 pt-8 border-t border-neutral-100 dark:border-neutral-800">
           <Link
