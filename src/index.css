@@ -3502,16 +3502,58 @@
 }
 
 .article-reading-header .page-title {
-  max-width: 13ch;
-  font-size: clamp(2rem, 5vw, 3.75rem);
-  line-height: 1.02;
+  max-width: 18ch;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
 .article-reading-header > p {
   max-width: 40rem;
-  font-size: 1.05rem;
-  line-height: 1.75;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.article-body {
+  max-width: 68ch;
+  font-size: 1.02rem;
+  line-height: 1.82;
+}
+
+.article-body h2 {
+  max-width: 34ch;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  color: #171827;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  scroll-margin-top: 6rem;
+}
+
+.article-body h3 {
+  max-width: 38ch;
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+  color: #171827;
+  font-size: 1.18rem;
+  line-height: 1.35;
+  scroll-margin-top: 6rem;
+}
+
+.dark .article-body h2,
+.dark .article-body h3 {
+  color: #f5f5f5;
+}
+
+.article-body > p,
+.article-body > ul,
+.article-body > ol,
+.article-body > blockquote,
+.article-body > table,
+.article-body > div {
+  max-width: 68ch;
 }
 
 .article-sidebar {
@@ -4082,6 +4124,18 @@
   .editorial-page-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+  .article-reading-header .page-title {
+    max-width: 16ch;
+    font-size: clamp(1.75rem, 9vw, 2.35rem);
+    line-height: 1.08;
+  }
+  .article-reading-header > p {
+    font-size: 0.98rem;
+  }
+  .article-body {
+    font-size: 1rem;
+    line-height: 1.78;
   }
   .home-writing-layout {
     grid-template-columns: minmax(0, 1fr);

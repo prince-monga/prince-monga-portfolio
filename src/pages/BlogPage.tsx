@@ -14,6 +14,7 @@ function formatDate(iso: string) {
 
 function extractCoverImage(post: ApiBlogPost): string | null {
   if (post.cover_image_url) return post.cover_image_url
+  if (typeof post.content !== 'string') return null
   const match = post.content.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/i)
   return match?.[1] ?? null
 }
