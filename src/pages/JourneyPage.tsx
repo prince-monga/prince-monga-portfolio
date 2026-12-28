@@ -57,7 +57,14 @@ export default function JourneyPage() {
   const { data, loading } = usePublicFetch(() => publicApi.journey.list())
 
   const events: DisplayEvent[] = (() => {
-    const staticEvents = staticJourney.map(m => ({
+    const journeyOrder = ['j6', 'j7', 'j4', 'j5', 'j3', 'j2', 'j1']
+    const orderedJourney = [
+      ...journeyOrder
+        .map(id => staticJourney.find(m => m.id === id))
+        .filter((m): m is (typeof staticJourney)[number] => Boolean(m)),
+      ...staticJourney.filter(m => !journeyOrder.includes(m.id)),
+    ]
+    const staticEvents = orderedJourney.map(m => ({
       id: m.id,
       date: m.period,
       title: m.title,
@@ -77,7 +84,7 @@ export default function JourneyPage() {
     <>
       <PageMeta
         title="Journey | Prince Monga"
-        description="Prince Monga's journey — BCA at CDLU, web development internship at Podosphere Technologies, MCA in Cyber Security at LPU, and ongoing projects."
+        description="Prince Monga's professional journey, from BCA and Podosphere Technologies to a current Tech Intern role at Diginature and MCA Cyber Security studies."
         slug="journey"
       />
 
@@ -87,10 +94,28 @@ export default function JourneyPage() {
             <p className="eyebrow mb-3">Education / Work / Learning</p>
             <h1 className="page-title">My journey</h1>
           </div>
-          <p>
-            A chronological record of education, experience, and ongoing learning.
+          <p className="journey-page-intro">
+            A story of learning, building, and taking on harder problems — starting with what I am doing now.
           </p>
         </header>
+
+        <div className="journey-overview" aria-label="Journey overview">
+          <div>
+            <span>Now</span>
+            <strong>Tech Intern</strong>
+            <small>Diginature</small>
+          </div>
+          <div>
+            <span>Study</span>
+            <strong>MCA Cyber Security</strong>
+            <small>LPU Online</small>
+          </div>
+          <div>
+            <span>Focus</span>
+            <strong>Secure web systems</strong>
+            <small>Labs + building</small>
+          </div>
+        </div>
 
         {/* Legend */}
         <div className="journey-legend">
@@ -120,17 +145,12 @@ export default function JourneyPage() {
               return (
                 <li
                   key={ev.id}
-                  className={`journey-timeline-item ${i < events.length - 1 ? 'pb-10' : ''}`}
+                  className={`journey-timeline-item ${i === 0 ? 'journey-timeline-current' : ''} ${i < events.length - 1 ? 'pb-10' : ''}`}
                 >
-                  {/* Dot */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -left-[5px] top-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-neutral-950 ${
-                      ev.isCurrent
-                        ? 'bg-blue-600 dark:bg-blue-400'
-                        : 'bg-neutral-300 dark:bg-neutral-600'
-                    }`}
-                  />
+                  <span aria-hidden="true" className="journey-timeline-dot" />
+                  <span aria-hidden="true" className="journey-timeline-index">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
 
                   {/* Type badge */}
                   <div className="flex flex-wrap items-center gap-2 mb-1">

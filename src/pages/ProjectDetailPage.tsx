@@ -54,7 +54,9 @@ export default function ProjectDetailPage() {
   const tech = apiProject?.technologies ?? staticProject!.tech
   const repoUrl = apiProject?.repository_url ?? staticProject?.repoUrl ?? null
   const liveUrl = apiProject?.live_demo_url ?? staticProject?.liveUrl ?? null
-  const isInProgress = (apiProject?.status ?? staticProject?.status) === 'in-progress'
+  const isInProgress =
+    staticProject?.status === 'in-progress' ||
+    apiProject?.status === 'draft'
   const coverImageUrl = apiProject?.image_url ?? staticProject?.imageUrl
   const coverImageAlt = apiProject?.image_alt_text || staticProject?.imageAlt || title
   const galleryImages = apiProject?.gallery_images ?? (staticProject?.imageGallery ?? []).map(image => ({

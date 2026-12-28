@@ -21,7 +21,7 @@ function fromApi(p: ApiProject): Project {
     category: p.category as Project['category'],
     repoUrl: p.repository_url ?? undefined,
     liveUrl: p.live_demo_url ?? undefined,
-    status: 'complete',
+    status: p.status === 'draft' ? 'in-progress' : 'complete',
     featured: p.featured,
     imageUrl: p.image_url ?? undefined,
     imageAlt: p.image_alt_text,
