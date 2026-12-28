@@ -1,5 +1,15 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Code2, Github, Linkedin, MapPin, Shield } from 'lucide-react'
+import {
+  ArrowRight,
+  Code2,
+  Github,
+  Linkedin,
+  LockKeyhole,
+  MapPin,
+  Shield,
+  Terminal,
+} from 'lucide-react'
 import { siteConfig } from '../data/content'
 import { useSiteSettings } from '../context/SiteSettings'
 import { publicApi } from '../lib/publicApi'
@@ -9,9 +19,44 @@ import ContentImage from './ContentImage'
 export default function Hero() {
   const { settings } = useSiteSettings()
   const { data } = usePublicFetch(() => publicApi.siteImages.get())
+  const visualRef = useRef<HTMLDivElement>(null)
+  const pointerFrameRef = useRef<number | null>(null)
+  const pointerValuesRef = useRef({ x: 0, y: 0 })
   const profileImage = data?.data.profile_image_url
   const profileImageAlt = data?.data.profile_image_alt ?? ''
   const twitterUrl = settings.twitterUrl.trim()
+
+  const handleVisualMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return
+    const visual = visualRef.current
+    if (!visual) return
+    const rect = visual.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width - 0.5
+    const y = (event.clientY - rect.top) / rect.height - 0.5
+    pointerValuesRef.current = { x, y }
+    if (pointerFrameRef.current !== null) return
+
+    pointerFrameRef.current = window.requestAnimationFrame(() => {
+      const visualElement = visualRef.current
+      const values = pointerValuesRef.current
+      if (visualElement) {
+        visualElement.style.setProperty('--hero-x', `${(-values.y * 3).toFixed(2)}deg`)
+        visualElement.style.setProperty('--hero-y', `${(values.x * 4).toFixed(2)}deg`)
+        visualElement.style.setProperty('--hero-glow-x', `${((values.x + 0.5) * 100).toFixed(0)}%`)
+        visualElement.style.setProperty('--hero-glow-y', `${((values.y + 0.5) * 100).toFixed(0)}%`)
+      }
+      pointerFrameRef.current = null
+    })
+  }
+
+  const resetVisual = () => {
+    if (pointerFrameRef.current !== null) {
+      window.cancelAnimationFrame(pointerFrameRef.current)
+      pointerFrameRef.current = null
+    }
+    visualRef.current?.style.setProperty('--hero-x', '0deg')
+    visualRef.current?.style.setProperty('--hero-y', '0deg')
+  }
 
   return (
     <section
@@ -40,7 +85,7 @@ export default function Hero() {
           <div className="hero-actions mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/projects"
-              className="primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              className="primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white"
             >
               Explore projects
               <ArrowRight size={15} />
@@ -55,64 +100,95 @@ export default function Hero() {
 
           <div className="mt-8 flex items-center gap-2.5" aria-label="Social profiles">
             <span className="mr-1 text-xs text-neutral-500 dark:text-neutral-500">Find me</span>
-            <a
-              href={settings.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${settings.displayName} on GitHub`}
-              className="hero-social-link"
-            >
+            <a href={settings.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${settings.displayName} on GitHub`} className="hero-social-link">
               <Github size={17} />
             </a>
-            <a
-              href={settings.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${settings.displayName} on LinkedIn`}
-              className="hero-social-link"
-            >
+            <a href={settings.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label={`${settings.displayName} on LinkedIn`} className="hero-social-link">
               <Linkedin size={17} />
             </a>
-            <a
-              href={siteConfig.tryhackme}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${settings.displayName} on TryHackMe`}
-              className="hero-social-link"
-            >
+            <a href={siteConfig.tryhackme} target="_blank" rel="noopener noreferrer" aria-label={`${settings.displayName} on TryHackMe`} className="hero-social-link">
               <Shield size={17} />
             </a>
             {twitterUrl && (
-              <a
-                href={twitterUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${settings.displayName} on Twitter`}
-                className="hero-social-link"
-              >
+              <a href={twitterUrl} target="_blank" rel="noopener noreferrer" aria-label={`${settings.displayName} on Twitter`} className="hero-social-link">
                 <span className="text-sm font-mono">𝕏</span>
               </a>
             )}
           </div>
         </div>
 
-        <div className="hero-visual surface-card" aria-label={`${settings.displayName} profile`}>
+        <div
+          ref={visualRef}
+          className="hero-visual surface-card"
+          aria-label={`${settings.displayName} developer workspace`}
+          onPointerMove={handleVisualMove}
+          onPointerLeave={resetVisual}
+        >
           <div className="hero-visual-grid" aria-hidden="true" />
+          <div className="hero-visual-glow" aria-hidden="true" />
+
           <div className="hero-portrait">
-            <ContentImage
-              src={profileImage}
-              alt={profileImageAlt}
-              className="h-full w-full rounded-2xl object-cover"
-              fallback={
-                <div
-                  aria-hidden="true"
-                  className="inline-flex h-full w-full items-center justify-center rounded-2xl bg-gradient-to-br from-green-500 to-emerald-800 font-mono text-4xl font-bold text-white select-none"
-                >
-                  PM
+            {profileImage ? (
+              <ContentImage
+                src={profileImage}
+                alt={profileImageAlt}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="hero-workspace" aria-label="Prince Monga software and cybersecurity workspace">
+                <div className="hero-core">
+                  <div className="hero-core-ring hero-core-ring-a" aria-hidden="true" />
+                  <div className="hero-core-ring hero-core-ring-b" aria-hidden="true" />
+                  <div className="hero-core-face" aria-hidden="true">
+                    <span>PM</span>
+                  </div>
                 </div>
-              }
-            />
+
+                <div className="hero-terminal-card" aria-hidden="true">
+                  <div className="hero-terminal-head">
+                    <span /><span /><span />
+                    <b>developer@pm:~</b>
+                  </div>
+                  <div className="hero-terminal-body">
+                    <p><i>$</i> npm run build</p>
+                    <p className="hero-terminal-muted">Compiling portfolio...</p>
+                    <p className="hero-terminal-success">✓ build complete</p>
+                  </div>
+                </div>
+
+                <div className="hero-security-card" aria-hidden="true">
+                  <LockKeyhole size={15} />
+                  <div>
+                    <small>Security status</small>
+                    <strong>Protected</strong>
+                  </div>
+                  <span className="hero-live-dot" />
+                </div>
+
+                <div className="hero-task-chip hero-task-chip-code" aria-hidden="true">
+                  <Terminal size={13} />
+                  Building
+                </div>
+                <div className="hero-task-chip hero-task-chip-security" aria-hidden="true">
+                  <Shield size={13} />
+                  Securing
+                </div>
+
+                <div className="hero-model-floor" aria-hidden="true" />
+              </div>
+            )}
+
+            {profileImage && (
+              <div className="hero-photo-overlay" aria-hidden="true">
+                <div className="hero-photo-grid" />
+                <div className="hero-photo-terminal">
+                  <span>PM / FULL STACK</span>
+                  <strong>SECURE BUILD</strong>
+                </div>
+              </div>
+            )}
           </div>
+
           <div className="hero-profile-caption relative mt-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="font-semibold text-neutral-900 dark:text-neutral-100">{settings.displayName}</p>

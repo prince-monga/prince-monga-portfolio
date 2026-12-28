@@ -16,10 +16,11 @@ export default function DailyBuilding() {
   return (
     <section
       aria-labelledby="building-heading"
-      className="section-padding container-wide py-16 border-t border-neutral-100 dark:border-neutral-800"
+      className="home-section section-padding container-wide"
     >
-      <div className="flex items-baseline justify-between mb-6">
+      <div className="home-section-heading mb-6">
         <div>
+          <p className="eyebrow mb-2">In progress</p>
           <h2
             id="building-heading"
             className="text-xl font-bold text-neutral-900 dark:text-neutral-100"
@@ -47,7 +48,7 @@ export default function DailyBuilding() {
       </div>
 
       {latest ? (
-        <div className="border border-neutral-200 dark:border-neutral-800 rounded-lg p-5 max-w-2xl">
+        <div className="home-building-card surface-card rounded-2xl p-5 sm:p-6">
           <time
             dateTime={latest.activity_date}
             className="text-xs font-mono text-neutral-400 dark:text-neutral-500 block mb-2"

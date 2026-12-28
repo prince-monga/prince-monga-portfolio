@@ -190,7 +190,7 @@ export default function StreakPage() {
         slug="streak"
       />
 
-      <main id="main-content" className="section-padding container-wide py-16">
+      <main id="main-content" className="section-padding container-wide public-page-shell py-16">
         <h1 className="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">
           Build streak
         </h1>

@@ -19,7 +19,7 @@ export default function ServicesPage() {
         slug="services"
       />
 
-      <main id="main-content" className="section-padding container-narrow py-16">
+      <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
         <h1 className="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">
           Services
         </h1>
@@ -32,7 +32,7 @@ export default function ServicesPage() {
         </p>
 
         {/* Service cards */}
-        <div className="space-y-6 mb-12">
+        <div className="grid gap-5 md:grid-cols-2 mb-12">
           {services.map(service => (
             <div
               key={service.id}

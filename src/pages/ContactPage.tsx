@@ -95,7 +95,7 @@ export default function ContactPage() {
         slug="contact"
       />
 
-      <main id="main-content" className="section-padding container-narrow py-16">
+      <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
         <h1 className="page-title text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2 sm:text-4xl">
           Get in touch
         </h1>

@@ -9,7 +9,9 @@ function EntryCard({ entry }: { entry: ApiDailyLog }) {
   const [expanded, setExpanded] = useState(false)
   const hasExtra = entry.lessons_learned || entry.challenges || entry.next_steps
 
-  const dateLabel = new Date(entry.activity_date).toLocaleDateString('en-IN', {
+  const dateOnly = entry.activity_date.slice(0, 10)
+  const [year, month, day] = dateOnly.split('-').map(Number)
+  const dateLabel = new Date(year, month - 1, day).toLocaleDateString('en-IN', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   })
 
@@ -128,7 +130,7 @@ export default function JournalPage() {
         slug="journal"
       />
 
-      <main id="main-content" className="section-padding container-narrow py-16">
+      <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
         <h1 className="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">
           Journal
         </h1>

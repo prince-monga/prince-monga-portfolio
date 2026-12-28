@@ -76,7 +76,7 @@ export default function BlogPage() {
         slug="blog"
       />
 
-      <main id="main-content" className="section-padding container-wide py-16">
+      <main id="main-content" className="section-padding container-wide public-page-shell py-16">
         <h1 className="page-title text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2 sm:text-4xl">
           Writing
         </h1>
@@ -171,7 +171,7 @@ export default function BlogPage() {
                     <div className="relative aspect-[16/8] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span aria-hidden="true" className="text-6xl font-semibold text-neutral-300 dark:text-neutral-700">
-                          {(post.category || 'W').slice(0, 1).toUpperCase()}
+                        {(post.category || 'W').slice(0, 1).toUpperCase()}
                         </span>
                         <span className="absolute bottom-3 left-4 font-mono text-xs text-neutral-500 dark:text-neutral-400">
                           {post.category || 'Writing'}

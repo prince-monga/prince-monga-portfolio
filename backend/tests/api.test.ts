@@ -40,6 +40,17 @@ describe('GET /api/v1/health', () => {
   })
 })
 
+describe('GET /api/v1/ready', () => {
+  it('returns 503 when the database is unavailable', async () => {
+    const res = await request(app).get('/api/v1/ready')
+    expect(res.status).toBe(503)
+    expect(res.body).toEqual(expect.objectContaining({
+      success: false,
+      status: 'not_ready',
+    }))
+  })
+})
+
 // ─── 404 ──────────────────────────────────────────────────────────────────────
 
 describe('Unknown routes', () => {

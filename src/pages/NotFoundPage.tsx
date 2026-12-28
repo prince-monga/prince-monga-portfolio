@@ -19,7 +19,7 @@ export default function NotFoundPage() {
 
       <main
         id="main-content"
-        className="section-padding container-narrow py-24 flex flex-col items-start"
+        className="section-padding container-narrow public-page-shell py-24 flex flex-col items-start"
       >
         <p className="text-xs font-mono text-blue-600 dark:text-blue-400 mb-3">404</p>
         <h1 className="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-3">

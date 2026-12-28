@@ -2,7 +2,7 @@ import type { Project, JourneyMilestone, BlogPost, Article, Service, JournalEntr
 import { SITE_URL } from '../lib/apiConfig'
 
 // Switch to false when real published content is ready to replace the demo previews.
-export const contentSettings = { demoMode: true, timeZone: 'Asia/Kolkata' }
+export const contentSettings = { demoMode: false, timeZone: 'Asia/Kolkata' }
 
 // ─── Site Config ─────────────────────────────────────────────────────────────
 

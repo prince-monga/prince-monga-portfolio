@@ -17,54 +17,53 @@ export default function AboutPage() {
         slug="about"
       />
 
-      <main id="main-content" className="section-padding container-narrow py-16">
-        <h1 className="page-title text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2 sm:text-4xl">
-          About me
-        </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-10">
-          Full-stack developer and cybersecurity learner from Gurugram, India.
-        </p>
+      <main id="main-content" className="section-padding container-narrow public-page-shell about-page-shell">
+        <header className="about-hero">
+          {data?.data.profile_image_url ? (
+            <ContentImage
+              src={data.data.profile_image_url}
+              alt={data.data.profile_image_alt}
+              className="about-profile-image"
+            />
+          ) : (
+            <div className="about-profile-monogram" aria-hidden="true">PM</div>
+          )}
+          <div className="about-hero-copy">
+            <p className="eyebrow mb-3">About / Profile</p>
+            <h1 className="page-title">Prince Monga</h1>
+            <p className="about-role">Full-stack developer &amp; cybersecurity learner</p>
+            <p className="about-intro">
+              Building practical software, learning secure systems, and documenting the process with honesty.
+            </p>
+          </div>
+        </header>
 
-        {data?.data.profile_image_url && (
-          <ContentImage
-            src={data.data.profile_image_url}
-            alt={data.data.profile_image_alt}
-            className="mb-8 h-24 w-24 rounded-full object-cover"
-          />
-        )}
-
-        {/* Quick facts */}
-        <div className="surface-card flex flex-wrap gap-x-5 gap-y-3 mb-10 rounded-xl p-4 sm:p-5">
-          <span className="inline-flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-400">
-            <MapPin size={14} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            {siteConfig.location}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-400">
-            <GraduationCap size={14} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            BCA (CGPA 8.4) · MCA Cyber Security in progress
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-400">
-            <Code2 size={14} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            Full-stack development
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-400">
-            <Shield size={14} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
-            Network security &amp; cybersecurity
-          </span>
+        <div className="about-facts" aria-label="Profile highlights">
+          <div>
+            <MapPin size={16} aria-hidden="true" />
+            <span><small>Based in</small>{siteConfig.location}</span>
+          </div>
+          <div>
+            <GraduationCap size={16} aria-hidden="true" />
+            <span><small>Education</small>BCA 8.4 · MCA Cyber Security</span>
+          </div>
+          <div>
+            <Code2 size={16} aria-hidden="true" />
+            <span><small>Focus</small>Full-stack development</span>
+          </div>
+          <div>
+            <Shield size={16} aria-hidden="true" />
+            <span><small>Interest</small>Network security</span>
+          </div>
         </div>
 
         {/* Bio */}
-        <section
-          aria-labelledby="bio-heading"
-          className="mb-10 pb-10 border-b border-neutral-100 dark:border-neutral-800"
-        >
-          <h2
-            id="bio-heading"
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-4"
-          >
-            Background
-          </h2>
-          <div className="space-y-4 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+        <section aria-labelledby="bio-heading" className="about-section about-section-grid">
+          <div className="about-section-label">
+            <p className="eyebrow">01 / Story</p>
+            <h2 id="bio-heading">Background</h2>
+          </div>
+          <div className="about-section-content">
             <p>
               I'm Prince — a developer from Gurugram, India. I completed my BCA at Chaudhary Devi
               Lal University in Sirsa with a CGPA of 8.4, and I'm currently pursuing an online MCA
@@ -93,15 +92,13 @@ export default function AboutPage() {
         {/* Current focus */}
         <section
           aria-labelledby="focus-heading"
-          className="mb-10 pb-10 border-b border-neutral-100 dark:border-neutral-800"
+          className="about-section about-section-grid"
         >
-          <h2
-            id="focus-heading"
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-4"
-          >
-            Current focus
-          </h2>
-          <ul className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="about-section-label">
+            <p className="eyebrow">02 / Now</p>
+            <h2 id="focus-heading">Current focus</h2>
+          </div>
+          <ul className="about-focus-list">
             {[
               'MCA in Cyber Security at LPU Online',
               'Building full-stack projects with React, Python/Flask, and PostgreSQL',
@@ -111,7 +108,7 @@ export default function AboutPage() {
             ].map(item => (
               <li key={item} className="flex items-start gap-2">
                 <span
-                  className="mt-1.5 w-1 h-1 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0"
+                  className="about-focus-dot"
                   aria-hidden="true"
                 />
                 {item}
@@ -123,15 +120,13 @@ export default function AboutPage() {
         {/* Skills */}
         <section
           aria-labelledby="skills-heading"
-          className="mb-10 pb-10 border-b border-neutral-100 dark:border-neutral-800"
+          className="about-section about-section-grid"
         >
-          <h2
-            id="skills-heading"
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-5"
-          >
-            Technologies &amp; tools
-          </h2>
-          <div className="space-y-4">
+          <div className="about-section-label">
+            <p className="eyebrow">03 / Toolkit</p>
+            <h2 id="skills-heading">Technologies</h2>
+          </div>
+          <div className="about-skills-grid">
             {skillGroups.map(group => (
               <div
                 key={group.group}
@@ -158,17 +153,15 @@ export default function AboutPage() {
         {/* Certifications */}
         <section
           aria-labelledby="certs-heading"
-          className="mb-10 pb-10 border-b border-neutral-100 dark:border-neutral-800"
+          className="about-section about-section-grid"
         >
-          <h2
-            id="certs-heading"
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-4"
-          >
-            Certifications
-          </h2>
-          <ul className="space-y-3">
+          <div className="about-section-label">
+            <p className="eyebrow">04 / Proof</p>
+            <h2 id="certs-heading">Credentials</h2>
+          </div>
+          <ul className="about-cert-list">
             {certifications.map(cert => (
-              <li key={cert.id} className="flex items-start justify-between gap-4">
+              <li key={cert.id}>
                 <div>
                   <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                     {cert.title}
@@ -211,15 +204,13 @@ export default function AboutPage() {
         {/* Philosophy */}
         <section
           aria-labelledby="philosophy-heading"
-          className="mb-10 pb-10 border-b border-neutral-100 dark:border-neutral-800"
+          className="about-section about-section-grid"
         >
-          <h2
-            id="philosophy-heading"
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-4"
-          >
-            How I think about software
-          </h2>
-          <div className="space-y-4 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+          <div className="about-section-label">
+            <p className="eyebrow">05 / Principles</p>
+            <h2 id="philosophy-heading">How I build</h2>
+          </div>
+          <div className="about-section-content">
             <p>
               I care about building things that are simple, maintainable, and secure. Security
               isn't something you add at the end — it has to be part of the design from the start.

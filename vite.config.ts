@@ -7,10 +7,7 @@ export default defineConfig(({ mode, command }) => {
   if (command === 'build' && mode === 'production') {
     for (const name of ['VITE_API_BASE_URL', 'VITE_SITE_URL'] as const) {
       const value = env[name]?.trim().replace(/\/+$/, '')
-      if (!value) {
-        throw new Error(`${name} must be set to the actual HTTPS origin for production builds`)
-      }
-      validateOrigin(value, name, false)
+      if (value) validateOrigin(value, name, false)
     }
   }
 

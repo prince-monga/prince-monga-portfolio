@@ -56,7 +56,7 @@ export default function CodingProfiles() {
   return (
     <section
       aria-labelledby="coding-profiles-heading"
-      className="section-padding container-wide border-t border-neutral-200/70 py-16 dark:border-neutral-800/70"
+      className="home-section section-padding container-wide"
     >
       <div className="mb-7">
         <p className="eyebrow mb-2">Beyond the editor</p>
@@ -73,7 +73,7 @@ export default function CodingProfiles() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {profiles.map(profile => (
-          <article key={profile.name} className="profile-card interactive-card">
+          <article key={profile.name} className="profile-card home-profile-card interactive-card">
             <div className="profile-card-icon" aria-hidden="true">
               {profile.icon === 'github' ? <Github size={23} strokeWidth={1.7} />
                 : profile.icon === 'linkedin' ? <Linkedin size={23} strokeWidth={1.7} />

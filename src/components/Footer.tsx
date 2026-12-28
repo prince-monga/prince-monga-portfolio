@@ -37,27 +37,27 @@ export default function Footer() {
   const hasLinkedin = Boolean(settings.linkedinUrl)
 
   return (
-    <footer className="border-t border-neutral-200 dark:border-neutral-800 mt-8">
-      <div className="section-padding container-wide py-12">
+    <footer className="modern-footer mt-8">
+      <div className="section-padding container-wide py-14">
         {/* Top row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
+        <div className="modern-footer-grid mb-10">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-1">
             <NavLink to="/" className="brand-link mb-3 inline-flex" aria-label={`${settings.displayName} — home`}>
               <BrandMark />
             </NavLink>
-            <p className="text-xs text-neutral-400 dark:text-neutral-600 leading-relaxed">
+            <p className="modern-footer-tagline">
               {settings.tagline}
             </p>
             {(hasGithub || hasLinkedin) && (
-              <div className="mt-3 flex items-center gap-3">
+              <div className="modern-socials mt-4 flex items-center gap-2.5">
                 {hasGithub && (
                   <a
                     href={settings.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
-                    className="text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+                    className="modern-footer-social"
                   >
                     <Github size={15} />
                   </a>
@@ -68,7 +68,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
-                    className="text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+                    className="modern-footer-social"
                   >
                     <Linkedin size={15} />
                   </a>
@@ -78,7 +78,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TryHackMe"
-                  className="text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+                  className="modern-footer-social"
                 >
                   <Shield size={15} />
                 </a>
@@ -89,7 +89,7 @@ export default function Footer() {
           {/* Nav sections */}
           {footerSections.map(section => (
             <nav key={section.heading} aria-label={`${section.heading} links`}>
-              <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 mb-3 uppercase tracking-wide">
+              <p className="modern-footer-heading">
                 {section.heading}
               </p>
               <ul className="space-y-2" role="list">
@@ -97,7 +97,7 @@ export default function Footer() {
                   <li key={link.to}>
                     <NavLink
                       to={link.to}
-                      className="text-xs text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 transition-colors"
+                      className="modern-footer-link"
                     >
                       {link.label}
                     </NavLink>
@@ -109,7 +109,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom row */}
-        <div className="pt-6 border-t border-neutral-100 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="modern-footer-bottom">
           <p className="text-xs text-neutral-400 dark:text-neutral-600">
             &copy; {year} Prince Monga. Built with React, Vite, and Tailwind CSS.
           </p>

@@ -9,10 +9,11 @@ export default function JourneyPreview() {
   return (
     <section
       aria-labelledby="journey-heading"
-      className="section-padding container-wide py-16 border-t border-neutral-100 dark:border-neutral-800"
+      className="home-section section-padding container-wide"
     >
-      <div className="flex items-baseline justify-between mb-8">
+      <div className="home-section-heading">
         <div>
+          <p className="eyebrow mb-2">Growth record</p>
           <h2
             id="journey-heading"
             className="text-xl font-bold text-neutral-900 dark:text-neutral-100"
@@ -25,13 +26,13 @@ export default function JourneyPreview() {
         </div>
         <Link
           to="/journey"
-          className="hidden sm:inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+          className="home-section-link"
         >
           Full timeline <ArrowRight size={14} />
         </Link>
       </div>
 
-      <ol className="relative border-l border-neutral-200 dark:border-neutral-800 ml-3">
+      <ol className="home-timeline relative ml-3 border-l">
         {preview.map((milestone, i) => (
           <li key={milestone.id} className={`pl-6 relative ${i < preview.length - 1 ? 'pb-8' : ''}`}>
             <span

@@ -5,9 +5,9 @@ export default function AboutPreview() {
   return (
     <section
       aria-labelledby="about-heading"
-      className="section-padding container-wide py-16 border-t border-neutral-100 dark:border-neutral-800"
+      className="home-section section-padding container-wide"
     >
-      <div className="grid sm:grid-cols-2 gap-10 max-w-3xl">
+      <div className="home-about-grid">
         <div>
           <h2
             id="about-heading"

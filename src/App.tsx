@@ -27,12 +27,14 @@ import JournalManager from './admin/pages/JournalManager'
 import AdminStreakPage from './admin/pages/StreakPage'
 import InquiriesManager from './admin/pages/InquiriesManager'
 import SettingsPage from './admin/pages/SettingsPage'
+import MotionEnhancements from './components/MotionEnhancements'
 
 export default function App() {
   return (
     <AuthProvider>
       <div className="app-shell">
         <PointerAtmosphere />
+        <MotionEnhancements />
         <ScrollToTop />
         <div className="app-content">
           <Routes>

@@ -16,10 +16,11 @@ export default function LatestWriting() {
   return (
     <section
       aria-labelledby="writing-heading"
-      className="section-padding container-wide py-16 border-t border-neutral-200/70 dark:border-neutral-800/70"
+      className="home-section section-padding container-wide"
     >
-      <div className="flex items-baseline justify-between mb-8">
+      <div className="home-section-heading">
         <div>
+          <p className="eyebrow mb-2">Notes & insights</p>
           <h2
             id="writing-heading"
             className="text-xl font-bold text-neutral-900 dark:text-neutral-100"
@@ -33,7 +34,7 @@ export default function LatestWriting() {
         {posts.length > 0 && (
           <Link
             to="/blog"
-            className="hidden sm:inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+            className="home-section-link"
           >
             All posts <ArrowRight size={14} />
           </Link>
@@ -54,11 +55,11 @@ export default function LatestWriting() {
         </div>
       ) : (
         <>
-          <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800">
+          <div className="home-writing-grid">
             {posts.map(post => (
-              <article key={post.id} className="interactive-card rounded-xl border border-transparent px-4 py-5 first:pt-5 last:pb-5 hover:border-neutral-200 hover:bg-white/60 dark:hover:border-neutral-800 dark:hover:bg-neutral-900/50">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-xs font-mono text-blue-600 dark:text-blue-400">
+              <article key={post.id} className="home-writing-card interactive-card rounded-2xl p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="eyebrow text-[0.62rem]">
                     {post.category}
                   </span>
                   {post.published_at && (
@@ -71,7 +72,7 @@ export default function LatestWriting() {
                   )}
                 </div>
 
-                <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+                <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
                   <Link
                     to={`/blog/${post.slug}`}
                     className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -88,7 +89,7 @@ export default function LatestWriting() {
                   />
                 )}
 
-                <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl">
+                <p className="mt-3 line-clamp-3 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
                   {post.excerpt}
                 </p>
               </article>

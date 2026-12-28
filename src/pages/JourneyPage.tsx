@@ -24,7 +24,8 @@ const typeLabel: Record<Category, string> = {
 
 function formatEventDate(dateStr: string) {
   // event_date is YYYY-MM-DD
-  return new Date(dateStr).toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
+  const [year, month] = dateStr.split('-').map(Number)
+  return new Date(year, month - 1, 1).toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
 }
 
 interface DisplayEvent {
@@ -78,17 +79,19 @@ export default function JourneyPage() {
         slug="journey"
       />
 
-      <main id="main-content" className="section-padding container-narrow py-16">
-        <h1 className="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">
-          My journey
-        </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-10 max-w-xl">
-          A chronological record of my education, work experience, and ongoing learning — from
-          BCA at CDLU to an MCA in Cyber Security, and everything built along the way.
-        </p>
+      <main id="main-content" className="section-padding container-narrow public-page-shell journey-page-shell">
+        <header className="editorial-page-header journey-page-header">
+          <div>
+            <p className="eyebrow mb-3">Education / Work / Learning</p>
+            <h1 className="page-title">My journey</h1>
+          </div>
+          <p>
+            A chronological record of education, experience, and ongoing learning.
+          </p>
+        </header>
 
         {/* Legend */}
-        <div className="flex flex-wrap gap-4 mb-10 pb-8 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="journey-legend">
           {(Object.keys(typeLabel) as Category[]).map(type => (
             <span
               key={type}
@@ -109,13 +112,13 @@ export default function JourneyPage() {
 
         {/* Timeline */}
         {events.length > 0 && (
-          <ol className="relative border-l border-neutral-200 dark:border-neutral-800 ml-3">
+          <ol className="journey-timeline">
             {events.map((ev, i) => {
               const cat = typeIcon[ev.category] ? ev.category : 'learning'
               return (
                 <li
                   key={ev.id}
-                  className={`pl-7 relative ${i < events.length - 1 ? 'pb-10' : ''}`}
+                  className={`journey-timeline-item ${i < events.length - 1 ? 'pb-10' : ''}`}
                 >
                   {/* Dot */}
                   <span
@@ -144,11 +147,11 @@ export default function JourneyPage() {
                     {ev.date}
                   </time>
 
-                  <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 leading-snug mb-2">
+                  <h2 className="journey-item-title">
                     {ev.title}
                   </h2>
 
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
+                  <p className="journey-item-description">
                     {ev.description}
                   </p>
 

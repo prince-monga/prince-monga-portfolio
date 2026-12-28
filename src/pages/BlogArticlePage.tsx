@@ -217,7 +217,7 @@ export default function BlogArticlePage() {
 
   if (loading) {
     return (
-      <main id="main-content" className="article-page section-padding container-narrow py-16">
+      <main id="main-content" className="article-page section-padding container-narrow public-page-shell py-16">
         <div className="flex items-center gap-2 text-sm text-neutral-400">
           <Loader2 size={14} className="animate-spin" aria-hidden="true" />
           Loading article…
@@ -237,7 +237,7 @@ export default function BlogArticlePage() {
           description={unavailable ? 'The article service is temporarily unavailable.' : 'This article does not exist.'}
           noindex
         />
-        <main id="main-content" className="section-padding container-narrow py-16">
+        <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
           <p role={unavailable ? 'alert' : undefined} className="text-neutral-500 dark:text-neutral-400 mb-4">
             {unavailable ? `The article could not be loaded: ${error}` : 'Article not found.'}
           </p>
@@ -271,7 +271,7 @@ export default function BlogArticlePage() {
         ogImage={coverImageUrl}
       />
 
-      <main id="main-content" className="section-padding container-narrow py-16">
+      <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
         <Breadcrumb
           crumbs={[
             { label: 'Home', to: '/' },

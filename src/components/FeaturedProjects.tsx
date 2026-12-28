@@ -4,22 +4,51 @@ import { publicApi, type ApiProject } from '../lib/publicApi'
 import { projects as staticProjects } from '../data/content'
 import { usePublicFetch } from '../hooks/usePublicFetch'
 import ContentImage from './ContentImage'
+import { Code2, Database, Globe2, Layers3, ShieldCheck } from 'lucide-react'
+
+function projectVisual(category: string, title: string) {
+  const normalized = category.toLowerCase()
+  if (normalized.includes('backend')) return { Icon: Database, label: 'API', accent: 'cyan' as const }
+  if (normalized.includes('security') || normalized.includes('cyber')) return { Icon: ShieldCheck, label: 'SEC', accent: 'violet' as const }
+  if (normalized.includes('frontend')) return { Icon: Globe2, label: 'UI', accent: 'cyan' as const }
+  if (normalized.includes('full')) return { Icon: Layers3, label: 'STACK', accent: 'violet' as const }
+  return { Icon: Code2, label: title.slice(0, 3).toUpperCase(), accent: 'violet' as const }
+}
 
 function ProjectCard({ project }: { project: ApiProject }) {
+  const visual = projectVisual(project.category, project.title)
+  const VisualIcon = visual.Icon
   return (
-    <article className="interactive-card border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 flex flex-col gap-3 bg-white/80 dark:bg-neutral-900/80">
-      {project.image_url && (
-        <ContentImage
-          src={project.image_url}
-          alt={project.image_alt_text}
-          className="aspect-[16/9] w-full rounded-lg bg-neutral-100 object-cover dark:bg-neutral-800"
-        />
-      )}
-      <div>
-        <span className="text-xs font-mono text-blue-600 dark:text-blue-400 block mb-1">
-          {project.category}
-        </span>
-        <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-base leading-snug">
+    <article className="home-project-card interactive-card">
+      <div className="home-project-visual">
+        {project.image_url ? (
+          <ContentImage
+            src={project.image_url}
+            alt={project.image_alt_text}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <>
+            <div className="home-project-grid" aria-hidden="true" />
+            <div className={`home-project-mark home-project-mark-${visual.accent}`} aria-hidden="true">
+              <VisualIcon size={24} strokeWidth={1.7} />
+            </div>
+            <span className="home-project-index" aria-hidden="true">
+              {visual.label}
+            </span>
+          </>
+        )}
+      </div>
+
+      <div className="home-project-copy">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <span className="eyebrow text-[0.62rem]">{project.category}</span>
+          <span className="home-project-status">
+            <span />
+            Complete
+          </span>
+        </div>
+        <h3 className="text-xl font-semibold leading-tight text-neutral-950 dark:text-neutral-100">
           <Link
             to={`/projects/${project.slug}`}
             className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -27,23 +56,22 @@ function ProjectCard({ project }: { project: ApiProject }) {
             {project.title}
           </Link>
         </h3>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">
+        <p className="mt-3 line-clamp-3 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
           {project.summary}
         </p>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {project.technologies.slice(0, 4).map(t => (
+            <span
+              key={t}
+              className="rounded-md border border-neutral-200/70 bg-neutral-100/70 px-2 py-1 text-[0.68rem] font-mono text-neutral-600 dark:border-neutral-700/60 dark:bg-neutral-800/70 dark:text-neutral-300"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 flex-1">
-        {project.technologies.slice(0, 5).map(t => (
-          <span
-            key={t}
-            className="text-xs font-mono px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 rounded"
-          >
-            {t}
-          </span>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-3 pt-1">
+      <div className="home-project-actions">
         {project.repository_url && (
           <a
             href={project.repository_url}
@@ -68,7 +96,7 @@ function ProjectCard({ project }: { project: ApiProject }) {
         )}
         <Link
           to={`/projects/${project.slug}`}
-          className="text-xs text-blue-600 dark:text-blue-400 hover:underline ml-auto"
+          className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-300"
         >
           Details →
         </Link>
@@ -116,10 +144,11 @@ export default function FeaturedProjects() {
   return (
     <section
       aria-labelledby="projects-heading"
-      className="section-padding container-wide py-16 border-t border-neutral-200/70 dark:border-neutral-800/70"
+      className="home-section section-padding container-wide"
     >
-      <div className="flex items-baseline justify-between mb-8">
+      <div className="home-section-heading">
         <div>
+          <p className="eyebrow mb-2">Selected work</p>
           <h2
             id="projects-heading"
             className="text-xl font-bold text-neutral-900 dark:text-neutral-100"
@@ -132,13 +161,13 @@ export default function FeaturedProjects() {
         </div>
         <Link
           to="/projects"
-          className="hidden sm:inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+          className="home-section-link"
         >
           All projects <ArrowRight size={14} />
         </Link>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid gap-5 lg:grid-cols-2">
         {displayProjects.map(p => (
           <ProjectCard key={p.id} project={p} />
         ))}

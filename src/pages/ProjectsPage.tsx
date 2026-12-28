@@ -36,29 +36,33 @@ function fromApi(p: ApiProject): Project {
 
 function ProjectRow({ project }: { project: Project }) {
   return (
-    <article className="interactive-card rounded-xl border border-transparent p-4 sm:p-5 hover:border-neutral-200 hover:bg-white/70 dark:hover:border-neutral-800 dark:hover:bg-neutral-900/60">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-4">
-          {project.imageUrl && (
-            <ContentImage
-              src={project.imageUrl}
-              alt={project.imageAlt ?? ''}
-              className="h-16 w-20 shrink-0 rounded-md bg-neutral-100 object-cover dark:bg-neutral-800"
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-xs font-mono text-blue-600 dark:text-blue-400">
-                {project.category}
-              </span>
+    <article className="projects-page-card interactive-card">
+      <div className="projects-page-visual" aria-hidden="true">
+        {project.imageUrl ? (
+          <ContentImage
+            src={project.imageUrl}
+            alt={project.imageAlt ?? ''}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <>
+            <div className="projects-page-grid" />
+            <div className="projects-page-mark">
+              <span>{project.category === 'Backend' ? 'API' : project.category === 'Full Stack' ? 'STACK' : project.category.slice(0, 2).toUpperCase()}</span>
+            </div>
+          </>
+        )}
+      </div>
+      <div className="projects-page-content">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <span className="eyebrow text-[0.62rem]">{project.category}</span>
               {project.status === 'in-progress' && (
                 <span className="text-xs font-mono text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950 px-1.5 py-0.5 rounded">
                   in progress
                 </span>
               )}
-            </div>
-
-            <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+        </div>
+        <h2 className="text-xl font-semibold text-neutral-950 dark:text-neutral-100 leading-tight">
               <Link
                 to={`/projects/${project.slug}`}
                 className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -67,19 +71,17 @@ function ProjectRow({ project }: { project: Project }) {
               </Link>
             </h2>
 
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400 leading-6">
               {project.problem}
             </p>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {project.tech.map(t => (
                 <TechTag key={t} label={t} />
               ))}
-            </div>
-          </div>
         </div>
+      </div>
 
-        <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-2 flex-shrink-0">
+      <div className="projects-page-actions">
           {project.repoUrl && (
             <a
               href={project.repoUrl}
@@ -109,7 +111,6 @@ function ProjectRow({ project }: { project: Project }) {
             Details →
           </Link>
         </div>
-      </div>
     </article>
   )
 }
@@ -142,20 +143,22 @@ export default function ProjectsPage() {
         slug="projects"
       />
 
-      <main id="main-content" className="section-padding container-wide py-16">
-        <h1 className="page-title text-3xl font-bold text-neutral-900 dark:text-neutral-100 mb-2 sm:text-4xl">
-          Projects
-        </h1>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-8 max-w-xl">
-          Things I've built or am currently building. A mix of full-stack apps, backend services,
-          and frontend experiments.
-        </p>
+      <main id="main-content" className="section-padding container-wide public-page-shell projects-page-shell">
+        <header className="projects-page-header">
+          <div className="projects-page-list">
+            <p className="eyebrow mb-3">Selected builds</p>
+            <h1 className="page-title">Projects</h1>
+          </div>
+          <p>
+            Full-stack applications, backend systems, and experiments built around real constraints.
+          </p>
+        </header>
 
         {/* Category filters */}
         <div
           role="group"
           aria-label="Filter projects by category"
-          className="flex flex-wrap gap-2 mb-8"
+          className="projects-page-filters"
         >
           {projectCategories.map(cat => (
             <button

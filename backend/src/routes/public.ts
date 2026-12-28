@@ -14,6 +14,7 @@ import { submitContact } from '../controllers/contact'
 import { listPublicTimeline } from '../controllers/timeline'
 import { getPublicSiteImages, getPublicSiteSettings } from '../controllers/siteSettings'
 import { getPublicImage } from '../controllers/media'
+import { pool } from '../config/db'
 
 const router = Router()
 
@@ -27,6 +28,15 @@ const contactLimiter = rateLimit({
 
 router.get('/health', (_req, res) => {
   res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() })
+})
+
+router.get('/ready', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1')
+    res.json({ success: true, status: 'ready', timestamp: new Date().toISOString() })
+  } catch {
+    res.status(503).json({ success: false, status: 'not_ready', timestamp: new Date().toISOString() })
+  }
 })
 
 router.get('/site-images', getPublicSiteImages)

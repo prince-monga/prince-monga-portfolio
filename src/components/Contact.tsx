@@ -8,9 +8,9 @@ export default function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="section-padding container-wide py-16 border-t border-neutral-100 dark:border-neutral-800"
+      className="home-section section-padding container-wide"
     >
-      <div className="max-w-xl">
+      <div className="home-contact-panel surface-card">
         <h2
           id="contact-heading"
           className="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2"
