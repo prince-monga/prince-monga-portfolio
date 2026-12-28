@@ -13,7 +13,9 @@ if (configuredSiteOrigin) {
 
 export const API_BASE = configuredApiOrigin
   ? `${configuredApiOrigin}/api/v1`
-  : '/api/v1'
+  : import.meta.env.DEV
+    ? '/api/v1'
+    : 'https://prince-monga-portfolio.onrender.com/api/v1'
 export const SITE_URL = configuredSiteOrigin ?? ''
 
 export function resolveMediaUrl(url: string): string {
