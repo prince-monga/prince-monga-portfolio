@@ -987,6 +987,12 @@
   .home-about-grid {
     gap: 2rem;
   }
+  .home-about-now {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+    padding-top: 1.25rem;
+  }
   .hero-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
@@ -1677,6 +1683,87 @@
     linear-gradient(145deg, rgba(159, 140, 255, 0.055), transparent 44%),
     var(--surface);
   box-shadow: var(--shadow-card);
+}
+
+.home-about-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+
+.home-about-mark {
+  display: grid;
+  width: 3.15rem;
+  height: 3.15rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(109, 93, 252, 0.24);
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, var(--accent), #5144be);
+  color: #fff;
+  box-shadow: 0 14px 28px -18px rgba(109, 93, 252, 0.92);
+  font: 750 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+
+.home-about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.home-about-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.home-about-now {
+  align-self: stretch;
+  border-left: 1px solid var(--line);
+  padding-left: clamp(1.25rem, 3vw, 2rem);
+}
+
+.home-about-now-label {
+  margin-bottom: 0.8rem;
+  color: var(--text-muted);
+  font: 700 0.68rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-about-focus {
+  display: grid;
+  gap: 0.65rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-about-focus li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.home-about-focus-icon {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .home-profile-card {
@@ -2384,6 +2471,13 @@
   border-radius: 1.15rem;
   background: var(--surface);
   box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.projects-page-card:hover {
+  border-color: rgba(109, 93, 252, 0.34);
+  box-shadow: 0 26px 70px -42px rgba(49, 46, 129, 0.48);
+  transform: translateY(-3px);
 }
 
 .projects-page-visual {

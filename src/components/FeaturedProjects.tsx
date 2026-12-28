@@ -131,12 +131,24 @@ function staticToApi(p: typeof staticProjects[0]): ApiProject {
 export default function FeaturedProjects() {
   const { data } = usePublicFetch(() => publicApi.projects.list({ featured: true, limit: 6 }))
 
-  // Use API featured projects, or fall back to static non-placeholder projects
+  const featuredSlugs = [
+    'rivique-beauty',
+    'lodha-evergreen-react-transformation',
+    'jammu-hotel',
+    'owasp-juice-shop-security-assessment',
+  ]
+
   const displayProjects: ApiProject[] = (() => {
-    if (data?.data && data.data.length > 0) return data.data
-    return staticProjects
-      .filter(p => p.status !== 'placeholder' && p.featured)
+    const staticFeatured = featuredSlugs
+      .map(slug => staticProjects.find(p => p.slug === slug))
+      .filter((p): p is typeof staticProjects[number] => Boolean(p))
       .map(staticToApi)
+    const apiBySlug = new Map((data?.data ?? []).map(p => [p.slug, p]))
+
+    const merged = staticFeatured.map(staticProject =>
+      apiBySlug.get(staticProject.slug) ?? staticProject
+    )
+    return merged.slice(0, 4)
   })()
 
   if (displayProjects.length === 0) return null

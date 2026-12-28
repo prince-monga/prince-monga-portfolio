@@ -2,8 +2,12 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { journey } from '../data/content'
 
-// Show the 3 most recent milestones on the homepage
-const preview = journey.slice(-3)
+// Prioritise the newest professional role, current learning, and broader projects.
+const preview = [
+  journey.find(item => item.id === 'j6'),
+  journey.find(item => item.id === 'j5'),
+  journey.find(item => item.id === 'j7'),
+].filter((item): item is typeof journey[number] => Boolean(item))
 
 export default function JourneyPreview() {
   return (

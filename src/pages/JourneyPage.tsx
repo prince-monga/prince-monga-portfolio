@@ -57,11 +57,7 @@ export default function JourneyPage() {
   const { data, loading } = usePublicFetch(() => publicApi.journey.list())
 
   const events: DisplayEvent[] = (() => {
-    if (data?.data && data.data.length > 0) {
-      return data.data.map(fromApi)
-    }
-    // Static fallback
-    return staticJourney.map(m => ({
+    const staticEvents = staticJourney.map(m => ({
       id: m.id,
       date: m.period,
       title: m.title,
@@ -69,6 +65,12 @@ export default function JourneyPage() {
       category: m.type as Category,
       isCurrent: m.tags?.includes('Current'),
     }))
+    const apiEvents = (data?.data ?? []).map(fromApi)
+    const staticTitles = new Set(staticEvents.map(event => event.title.toLowerCase()))
+    return [
+      ...staticEvents,
+      ...apiEvents.filter(event => !staticTitles.has(event.title.toLowerCase())),
+    ]
   })()
 
   return (

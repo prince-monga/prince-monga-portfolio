@@ -48,7 +48,7 @@ function ProjectRow({ project }: { project: Project }) {
           <>
             <div className="projects-page-grid" />
             <div className="projects-page-mark">
-              <span>{project.category === 'Backend' ? 'API' : project.category === 'Full Stack' ? 'STACK' : project.category.slice(0, 2).toUpperCase()}</span>
+              <span>{project.category === 'Backend' ? 'API' : project.category === 'Full Stack' ? 'STACK' : project.category === 'Security' ? 'SEC' : project.category.slice(0, 2).toUpperCase()}</span>
             </div>
           </>
         )}
@@ -122,10 +122,13 @@ export default function ProjectsPage() {
 
   // Use API data when available, fall back to static (non-placeholder) projects
   const allProjects: Project[] = useMemo(() => {
-    if (data?.data && data.data.length > 0) {
-      return data.data.map(fromApi)
-    }
-    return staticProjects.filter(p => p.status !== 'placeholder')
+    const staticVisible = staticProjects.filter(p => p.status !== 'placeholder')
+    const apiProjects = (data?.data ?? []).map(fromApi)
+    const staticSlugs = new Set(staticVisible.map(p => p.slug))
+    return [
+      ...staticVisible,
+      ...apiProjects.filter(p => !staticSlugs.has(p.slug)),
+    ]
   }, [data])
 
   const filtered = useMemo(() =>
@@ -150,7 +153,8 @@ export default function ProjectsPage() {
             <h1 className="page-title">Projects</h1>
           </div>
           <p>
-            Full-stack applications, backend systems, and experiments built around real constraints.
+            Full-stack products, frontend transformations, backend systems, and authorised cybersecurity
+            labs — organised to show what I build and what I am learning next.
           </p>
         </header>
 
@@ -203,7 +207,7 @@ export default function ProjectsPage() {
         )}
 
         {/* Project list */}
-        <div>
+        <div className="projects-page-list">
           {filtered.length > 0 ? (
             filtered.map(p => <ProjectRow key={p.id} project={p} />)
           ) : !loading ? (
