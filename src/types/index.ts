@@ -5,7 +5,7 @@ export interface Project {
   problem: string
   description: string
   tech: string[]
-  category: 'Frontend' | 'Backend' | 'Full Stack' | 'Experiment'
+  category: 'Frontend' | 'Backend' | 'Full Stack' | 'Experiment' | 'Security'
   repoUrl?: string
   liveUrl?: string
   status: 'in-progress' | 'complete' | 'placeholder'

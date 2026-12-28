@@ -84,8 +84,8 @@ export default function CodingProfiles() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="eyebrow mb-1 text-[0.62rem]">{profile.category}</p>
-              <h3 className="text-base font-semibold text-neutral-100">{profile.name}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
+              <h3 className="profile-card-title">{profile.name}</h3>
+              <p className="profile-card-description">
                 {profile.description}
               </p>
               <a

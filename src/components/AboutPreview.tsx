@@ -17,12 +17,13 @@ export default function AboutPreview() {
           </h2>
           <div className="space-y-3 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
             <p>
-              I'm Prince — a developer from Gurugram, India. I finished my BCA and I'm currently
-              working through an online MCA in Cyber Security while building real projects on the side.
+              I'm Prince, a full-stack developer and cybersecurity learner from Gurugram, India.
+              I completed my BCA with a CGPA of 8.4 and am currently pursuing an MCA in Cyber
+              Security while building and documenting practical software projects.
             </p>
             <p>
-              My focus is full-stack web development and secure application design. I've worked
-              with Java, JavaScript, React, Node.js, Express, and PostgreSQL.
+              I combine hands-on web development experience with a growing security practice in
+              Burp Suite, OWASP testing, network reconnaissance, Linux, and secure application design.
             </p>
           </div>
           <Link
@@ -39,10 +40,10 @@ export default function AboutPreview() {
           </p>
           <ul className="space-y-2">
             {[
+              'Tech Intern at Diginature / Octawave Media',
               'MCA in Cyber Security at LPU Online',
-              'Building full-stack projects with React & PostgreSQL',
-              'Deepening Java backend and secure design skills',
-              'Network security labs on TryHackMe',
+              'Web security labs: Burp Suite, XSS, and SQL injection',
+              'Network reconnaissance with Nmap and Kali Linux',
             ].map(item => (
               <li key={item} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400">
                 <span

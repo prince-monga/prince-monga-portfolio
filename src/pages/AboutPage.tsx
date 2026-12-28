@@ -100,6 +100,7 @@ export default function AboutPage() {
           </div>
           <ul className="about-focus-list">
             {[
+              'Tech Intern at Diginature (c/o Octawave Media Private Limited)',
               'MCA in Cyber Security at LPU Online',
               'Building full-stack projects with React, Python/Flask, and PostgreSQL',
               'Deepening Java backend skills and secure application design',
