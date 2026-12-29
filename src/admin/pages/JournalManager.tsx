@@ -150,7 +150,7 @@ export default function JournalManager() {
           <div className="space-y-4">
             {formError && <Alert type="error" message={formError} />}
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Date" required>
                 <Input
                   type="date"
