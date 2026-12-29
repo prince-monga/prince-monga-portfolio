@@ -183,6 +183,16 @@
     text-wrap: balance;
   }
   .admin-surface {
+    color-scheme: dark;
+    --surface: rgba(16, 18, 31, 0.90);
+    --surface-solid: #10121f;
+    --surface-raised: #171929;
+    --line: rgba(169, 174, 214, 0.13);
+    --accent: #9f8cff;
+    --accent-2: #67e8f9;
+    --accent-soft: rgba(159, 140, 255, 0.11);
+    --text-muted: #9da3ba;
+    --shadow-card: 0 26px 70px -42px rgba(0, 0, 0, 0.96);
     background:
       radial-gradient(ellipse at 82% 0%, rgba(159, 140, 255, 0.055), transparent 32rem),
       #080b0a;
