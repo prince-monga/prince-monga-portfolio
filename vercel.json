@@ -19,8 +19,6 @@
     { "source": "/admin/journal", "destination": "/index.html" },
     { "source": "/admin/streak", "destination": "/index.html" },
     { "source": "/admin/inquiries", "destination": "/index.html" },
-    { "source": "/admin/settings", "destination": "/index.html" },
-    { "source": "/admin/:path*", "destination": "/index.html" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/admin/settings", "destination": "/index.html" }
   ]
 }
