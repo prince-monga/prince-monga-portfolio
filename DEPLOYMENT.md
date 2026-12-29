@@ -98,7 +98,7 @@ There was no configured R2 test account for this audit. Verify upload, preview, 
 2. Confirm the browser Network panel sends API requests to the configured API origin and that `OPTIONS`/CORS allows only the intended frontend origin.
 3. Confirm the API health check returns HTTP 200. Exercise unknown API paths and invalid input; responses should be safe JSON errors without stack traces.
 4. Log in to the admin UI, verify logout invalidates the current browser session, and test create/edit flows for Projects, Blog, Journey, Journal, Streak, and Settings using non-production records.
-5. Verify only published Projects/Blog entries and explicitly public Journey/Journal content appear in public routes and in the generated sitemap. Check `/admin` is noindex and private content is not returned from public endpoints.
+5. Verify published API Blog/Project entries, static fallback project details, and public Journey/Journal/Streak routes appear in the generated sitemap; drafts and admin/private routes do not.
 6. Submit the contact form with valid and invalid data; confirm validation and persistence in the intended database. The application does not send email.
 7. In a non-production environment, upload a valid image, reject a non-image and an over-limit file, replace/reorder/remove an image, and test missing R2 configuration and private-image access.
 8. Check canonical tags, Open Graph values, `robots.txt`, `sitemap.xml`, and social image URLs against the actual domain. Configure a real social preview image and verification token only after they exist.

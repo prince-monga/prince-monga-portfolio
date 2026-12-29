@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 
-# Do not index private admin or personal journal pages.
-Disallow: /admin/
-Disallow: /journal
-Disallow: /streak
+Sitemap: https://prince-monga-portfolio.vercel.app/sitemap.xml
