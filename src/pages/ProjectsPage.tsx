@@ -41,7 +41,7 @@ function ProjectRow({ project }: { project: Project }) {
         {project.imageUrl ? (
           <ContentImage
             src={project.imageUrl}
-            alt={project.imageAlt ?? ''}
+            alt={project.imageAlt?.trim() || project.title}
             className="h-full w-full object-cover"
           />
         ) : (

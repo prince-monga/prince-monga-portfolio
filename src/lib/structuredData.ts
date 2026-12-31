@@ -2,7 +2,7 @@ import { siteConfig } from '../data/content'
 import type { BlogPost, Project } from '../types'
 
 const base = () => siteConfig.canonicalUrl.replace(/\/$/, '')
-const url = (path = '') => (base() ? `${base()}${path}` : undefined)
+const url = (path = '/') => (base() ? `${base()}${path}` : undefined)
 
 function personRef() {
   return {
@@ -61,8 +61,10 @@ export function breadcrumbSchema(crumbs: { label: string; path?: string }[]) {
   }
 }
 
-export function blogPostingSchema(post: BlogPost) {
-  if (post.status !== 'published' || !post.date) return null
+export function blogPostingSchema(
+  post: Pick<BlogPost, 'title' | 'description' | 'slug' | 'date' | 'lastModified' | 'status' | 'ogImage'>
+) {
+  if (post.status !== 'published') return null
   const postUrl = url(`/blog/${post.slug}`)
   return {
     '@context': 'https://schema.org',
@@ -70,7 +72,7 @@ export function blogPostingSchema(post: BlogPost) {
     headline: post.title,
     description: post.description,
     ...(postUrl && { url: postUrl }),
-    datePublished: post.date,
+    ...(post.date && { datePublished: post.date }),
     ...(post.lastModified && { dateModified: post.lastModified }),
     author: personRef(),
     ...(post.ogImage && {

@@ -6,6 +6,7 @@ import { publicApi } from '../lib/publicApi'
 import { usePublicFetch } from '../hooks/usePublicFetch'
 import { blogPosts as staticPosts, contentSettings } from '../data/content'
 import ContentImage from '../components/ContentImage'
+import { blogPostingSchema, breadcrumbSchema } from '../lib/structuredData'
 
 function estimateReadingTime(content: string): number {
   return Math.max(1, Math.ceil(content.trim().split(/\s+/).length / 200))
@@ -282,7 +283,8 @@ export default function BlogArticlePage() {
   }
 
   const title = post?.title ?? staticPost?.title ?? ''
-  const description = post?.meta_description ?? staticPost?.description ?? ''
+  const description = post?.meta_description ?? post?.excerpt ?? staticPost?.description ?? ''
+  const isPublished = post?.status === 'published' || (!post && staticPost?.status === 'published')
   const category = post?.category ?? staticPost?.category ?? ''
   const tags = post?.tags ?? staticPost?.tags ?? []
   const publishedAt = post?.published_at ?? staticPost?.date ?? null
@@ -290,6 +292,23 @@ export default function BlogArticlePage() {
   const readingTime = post?.reading_time_minutes ?? staticPost?.readingTimeMinutes ?? (content ? estimateReadingTime(content) : null)
   const coverImageUrl = extractCoverImage(content ?? '', post?.cover_image_url)
   const articleImages = post?.article_images ?? []
+  const articleSchema = blogPostingSchema({
+    title,
+    description,
+    slug: post?.slug ?? staticPost!.slug,
+    date: publishedAt ?? undefined,
+    lastModified: post?.updated_at ?? staticPost?.lastModified,
+    status: isPublished ? 'published' : 'draft',
+    ogImage: coverImageUrl,
+  })
+  const articleBreadcrumbs = breadcrumbSchema([
+    { label: 'Home', path: '/' },
+    { label: 'Writing', path: '/blog' },
+    { label: title },
+  ])
+  const structuredData = [articleSchema, articleBreadcrumbs].filter(
+    (schema): schema is NonNullable<typeof schema> => Boolean(schema)
+  )
   const recentPosts = (relatedPostsData?.data ?? [])
     .filter(item => item.slug !== slug && item.status === 'published')
     .slice(0, 5)
@@ -303,8 +322,10 @@ export default function BlogArticlePage() {
         slug={`blog/${slug}`}
         type="article"
         publishedTime={publishedAt ?? undefined}
-        noindex={Boolean(staticPost?.isDemo && !post)}
+        modifiedTime={post?.updated_at ?? staticPost?.lastModified}
+        noindex={!isPublished || Boolean(staticPost?.isDemo && !post)}
         ogImage={coverImageUrl}
+        structuredData={structuredData}
       />
 
       <main id="main-content" className="section-padding container-wide public-page-shell article-page-shell py-16">
@@ -401,7 +422,7 @@ export default function BlogArticlePage() {
                 <figure key={`${image.asset_id}-${index}`}>
                   <ContentImage
                     src={image.url}
-                    alt={image.alt_text}
+                    alt={image.alt_text.trim() || image.caption || title}
                     className="aspect-[4/3] w-full rounded-lg bg-neutral-100 object-cover dark:bg-neutral-800"
                   />
                   {image.caption && (

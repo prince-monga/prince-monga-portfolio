@@ -20,7 +20,7 @@ export const siteConfig = {
   // Set to an absolute URL once you create an OG image (1200x630 PNG recommended)
   ogImage: '',
   // Google Search Console verification meta tag value — set after you verify
-  gscVerification: '',
+  gscVerification: import.meta.env.VITE_GOOGLE_SITE_VERIFICATION?.trim() ?? '',
 }
 
 // ─── Skills ───────────────────────────────────────────────────────────────────

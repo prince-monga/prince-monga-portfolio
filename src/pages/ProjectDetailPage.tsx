@@ -7,6 +7,7 @@ import { publicApi } from '../lib/publicApi'
 import { usePublicFetch } from '../hooks/usePublicFetch'
 import { projects as staticProjects } from '../data/content'
 import ContentImage from '../components/ContentImage'
+import { breadcrumbSchema } from '../lib/structuredData'
 
 export default function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -35,7 +36,7 @@ export default function ProjectDetailPage() {
   if (!apiProject && !staticProject) {
     return (
       <>
-        <PageMeta title="Project not found | Prince Monga" description="This project doesn't exist." />
+        <PageMeta title="Project not found | Prince Monga" description="This project doesn't exist." noindex />
         <main id="main-content" className="project-detail section-padding container-narrow public-page-shell py-16">
           <p className="text-neutral-500 dark:text-neutral-400 mb-4">Project not found.</p>
           <Link to="/projects" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">
@@ -74,6 +75,11 @@ export default function ProjectDetailPage() {
   const challenges = staticProject?.challenges
   const decisions = staticProject?.decisions
   const learnings = staticProject?.learnings
+  const projectBreadcrumbs = breadcrumbSchema([
+    { label: 'Home', path: '/' },
+    { label: 'Projects', path: '/projects' },
+    { label: title },
+  ])
 
   return (
     <>
@@ -83,6 +89,7 @@ export default function ProjectDetailPage() {
         slug={`projects/${slug}`}
         type="article"
         ogImage={coverImageUrl ?? undefined}
+        structuredData={projectBreadcrumbs ?? undefined}
       />
 
       <main id="main-content" className="section-padding container-narrow public-page-shell py-16">
@@ -167,7 +174,7 @@ export default function ProjectDetailPage() {
                 <figure key={`${image.asset_id}-${index}`}>
                   <ContentImage
                     src={image.url}
-                    alt={image.alt_text}
+                    alt={image.alt_text.trim() || image.caption || title}
                     className="aspect-[4/3] w-full rounded-lg bg-neutral-100 object-cover dark:bg-neutral-800"
                   />
                   {image.caption && (

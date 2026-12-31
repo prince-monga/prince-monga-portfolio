@@ -1,5 +1,25 @@
 {
   "buildCommand": "npm run build:seo",
+  "headers": [
+    {
+      "source": "/.well-known/ard.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/ard+json" }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/api/v1/:path*", "destination": "https://prince-monga-portfolio.onrender.com/api/v1/:path*" },
     { "source": "/about", "destination": "/index.html" },

@@ -1,12 +1,12 @@
 # Production deployment guide
 
-This repository contains a Vite/React/TypeScript frontend at the repository root and an Express/TypeScript API in `backend/`. The API owns PostgreSQL access, admin authentication, contact inquiries, and private Cloudflare R2 image storage. The frontend is a static SPA and must be built with the public API and canonical site origins configured.
+This repository contains a Vite/React/TypeScript frontend at the repository root and an Express/TypeScript API in `backend/`. The API owns PostgreSQL access, admin authentication, contact inquiries, and private Cloudflare R2 image storage. The frontend is a static SPA. Its current production frontend is `https://prince-monga-portfolio.vercel.app/`, with the public API hosted separately.
 
-No production domain, credentials, database, or R2 account were available during preparation. Supply the real origins and secrets in the hosting dashboards; do not deploy with example values.
+Do not put backend credentials in the frontend or source control. Configure private service credentials only in the backend hosting dashboard.
 
 ## Recommended topology
 
-- **Frontend:** Cloudflare Pages, connected to this GitHub repository, with the repository root as the project root. The static output and `_headers` file are compatible with Pages. Vercel can serve the Vite output too; the root `vercel.json` rewrites the known React routes to `index.html` for direct navigation and refresh, without rewriting `/api/*` or general asset paths.
+- **Frontend:** Vercel, connected to this GitHub repository. The root `vercel.json` runs the SEO build and rewrites React routes to `index.html` for direct navigation and refresh.
 - **API:** Render Web Service, rooted at `backend/`. Keep the API separate from the static frontend.
 - **Database:** Managed PostgreSQL (for example Neon). Use its TLS-enabled pooled connection URL for the API, and a direct/non-pooled URL for schema migrations where the provider recommends that.
 - **Images:** Private Cloudflare R2 bucket, accessed only with backend credentials. This app proxies image reads through its API and has no public R2 bucket URL setting.
@@ -16,23 +16,23 @@ Cloudflare Pages documents a Free-plan limit of 500 builds/month, one simultaneo
 
 ## Build and start commands
 
-Configure both frontend public origins before a production build:
+The existing production origins are defaults. For a custom domain or a different API, configure:
 
 ```text
 VITE_API_BASE_URL=https://<actual-api-origin>
 VITE_SITE_URL=https://<actual-site-origin>
 ```
 
-Do not include `/api/v1`, a path, credentials, or a trailing route in either origin. Production builds now fail fast if either setting is absent or invalid. The values are public and compiled into browser assets; never put private credentials in `VITE_*` variables.
+Do not include `/api/v1`, a path, credentials, or a trailing route in either origin. These values are public and compiled into browser assets; never put private credentials in `VITE_*` variables.
 
-**Cloudflare Pages**
+**Vercel**
 
-- Build command: `npm ci && npm run build:seo`
+- Build command: `npm run build:seo` (configured in `vercel.json`)
 - Build output directory: `dist`
 - Root directory: repository root
-- Set `VITE_API_BASE_URL`, `VITE_SITE_URL`, and `SITE_URL` in the Pages build environment for each deployment environment. `SITE_URL` must equal the real site origin.
-- `build:seo` runs the normal Vite production build and then requests published Blog and Project pages from the configured public API to generate `sitemap.xml`. Deploy the API and run migrations before the first Pages build. A failing/unreachable API intentionally fails sitemap generation rather than emitting an incomplete sitemap.
-- For a frontend build without a fresh sitemap, `npm ci && npm run build` builds the static site but does not generate the sitemap. Do not use that as the final SEO-ready production build.
+- The sitemap generator uses the existing production frontend/API origins unless `SITE_URL`, `VITE_SITE_URL`, or `VITE_API_BASE_URL` override them.
+- `build:seo` runs the Vite production build and requests public Blog and Project pages from the API for the sitemap. Deploy the API and run migrations before building. An unavailable API fails sitemap generation rather than silently publishing an incomplete sitemap.
+- Vercel will build and deploy when changes are pushed to its connected branch. No deployment was triggered as part of this source change.
 
 **Render Web Service**
 
@@ -65,9 +65,24 @@ Set backend-only values in the API service. The checked-in `backend/.env.example
 | `VITE_API_BASE_URL` | Frontend build | Public HTTPS API origin; compiled into browser code. |
 | `VITE_SITE_URL` | Frontend build | Actual public HTTPS canonical site origin; compiled into browser code. |
 | `SITE_URL` | Frontend SEO build | Same actual HTTPS site origin, used by the sitemap generator. |
+| `VITE_GTM_CONTAINER_ID` | Frontend build | Public Google Tag Manager container ID. The current container is `GTM-TC5KWCWR`; the container and its tags load only after a visitor opts in. |
+| `VITE_GOOGLE_SITE_VERIFICATION` | Frontend build | Optional actual Search Console HTML-tag token; copy only the token value from Google's verification instructions. |
 | `TEST_DATABASE_URL` | Backend test process only | Optional disposable test database for DB-backed API tests. The test harness ignores a generic `DATABASE_URL` and skips database tests unless this test-only variable is explicitly set. |
 
 Contact submissions are persisted in PostgreSQL; this repository does not currently configure an email provider. Do not add SMTP secrets until an email integration is implemented.
+
+## SEO, analytics, and search setup
+
+- The deployment sitemap is generated at `/sitemap.xml` from public static routes, static fallback project details, and published Blog/Project API data. `robots.txt` links to it. Admin responses carry `X-Robots-Tag: noindex, nofollow` and the rendered app also emits a noindex meta tag; authentication remains the access control.
+- `llms.txt` documents public sections. `/.well-known/ard.json` is a valid empty ARD catalog because the site does not publish callable agent/MCP/A2A resources; add entries only if such a real capability is later provided.
+- The frontend defaults to the public GTM container `GTM-TC5KWCWR`; set `VITE_GTM_CONTAINER_ID` in the Vercel **Production** frontend build environment only if you need to override it, then redeploy. GA4 tags remain managed inside the GTM container. The site loads the container only after a visitor chooses “Allow analytics”; “Reject analytics” prevents app-generated page views, and the footer's “Analytics preferences” control lets visitors change their choice. React Router page views include public blog routes and exclude `/admin`.
+- The published GTM container currently resolves to GA4 Measurement ID `G-6751CN8483`, matching the supplied stream details. Do not add a separate `gtag.js` snippet to the app or install a second GTM container.
+- The app sends one manual `page_view` command for the initial public route and each React Router pathname/query change, but sends only the pathname (not query-string values) to GA4. The currently published GTM container reports browser-history pageview measurement enabled. Configure the Google tag in GTM not to send an automatic page view on load (`send_page_view: false`), and in GA4 **Admin → Data streams → your web stream → Enhanced measurement → Page views settings**, turn off **Page changes based on browser history events**. Otherwise GTM/GA4 can send automatic pageviews in addition to the app's route events.
+- The published container also has automatic user-provided-data detection for email, phone, and address enabled. Disable that capability unless it is intentionally required and separately consented to; the application does not send form values and sets `ad_user_data` to denied.
+- To check GA4 in **DebugView**, use a clean browser profile, enable the Google Analytics Debugger browser extension (or Tag Assistant debug mode), open the deployed site, and choose **Allow analytics**. In **Admin → DebugView**, confirm one `page_view` for the initial route, then navigate to `/blog` and an article and confirm one event for each route with the expected `page_location` and `page_title`. Reload once and expect one new initial page view. Repeat in a fresh profile and choose **Reject analytics**; there should be no GTM requests or page-view events. Also test **Analytics preferences → Reject analytics** after opting in and confirm subsequent route changes no longer produce app-generated page views. If page views appear twice, verify the GTM Google tag's automatic pageview and GA4 browser-history measurement are off.
+- For Search Console, add the production URL property and use the provided HTML file verification: deploy `public/google79a36a423b3b48eb.html` unchanged so it is available at the site root, then click **Verify** in Search Console. If you choose HTML tag verification instead, set the actual token in `VITE_GOOGLE_SITE_VERIFICATION` and redeploy.
+- After verification, submit `https://prince-monga-portfolio.vercel.app/sitemap.xml` in Search Console's Sitemaps report. Google decides crawl and indexing; a successful submission is not a guarantee of indexing.
+- The frontend is client-rendered. Google can render the React routes, but non-JavaScript crawlers and social preview fetchers may receive the generic `index.html` metadata rather than route-specific metadata. Prerendering/SSR would address that trade-off but is not introduced here because it changes the rendering architecture.
 
 Admin authentication uses a JWT in the `Authorization: Bearer` header; the browser stores it in `sessionStorage`. The API does not issue authentication cookies, so `Secure`/`SameSite` cookie settings and cookie-based CSRF defenses do not apply to the current design. HTTPS is still required in production, CORS must list the exact HTTPS frontend origin, and XSS remains security-relevant because same-origin script can read `sessionStorage`. Rotating `JWT_SECRET` invalidates outstanding tokens. `/api/v1/health` is a liveness check only; it does not prove the database or R2 is available.
 
@@ -98,7 +113,7 @@ There was no configured R2 test account for this audit. Verify upload, preview, 
 2. Confirm the browser Network panel sends API requests to the configured API origin and that `OPTIONS`/CORS allows only the intended frontend origin.
 3. Confirm the API health check returns HTTP 200. Exercise unknown API paths and invalid input; responses should be safe JSON errors without stack traces.
 4. Log in to the admin UI, verify logout invalidates the current browser session, and test create/edit flows for Projects, Blog, Journey, Journal, Streak, and Settings using non-production records.
-5. Verify published API Blog/Project entries, static fallback project details, and public Journey/Journal/Streak routes appear in the generated sitemap; drafts and admin/private routes do not.
+5. Verify only published Projects/Blog entries and explicitly public Journey/Journal content appear in public routes and in the generated sitemap. Check `/admin` is noindex and private content is not returned from public endpoints.
 6. Submit the contact form with valid and invalid data; confirm validation and persistence in the intended database. The application does not send email.
 7. In a non-production environment, upload a valid image, reject a non-image and an over-limit file, replace/reorder/remove an image, and test missing R2 configuration and private-image access.
 8. Check canonical tags, Open Graph values, `robots.txt`, `sitemap.xml`, and social image URLs against the actual domain. Configure a real social preview image and verification token only after they exist.

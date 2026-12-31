@@ -181,7 +181,7 @@ export default function FeaturedProjects() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {displayProjects.map(p => (
-          <ProjectCard key={p.id} project={p} />
+          <ProjectCard key={p.slug} project={p} />
         ))}
       </div>
 

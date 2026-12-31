@@ -1,0 +1,23 @@
+# Prince Monga
+
+> Personal portfolio and blog of Prince Monga, a full-stack developer and cybersecurity learner in India.
+
+The site contains public project, writing, learning journey, journal, and activity pages. Public blog and project content is served by the website API.
+
+## Public pages
+
+- [Home](https://prince-monga-portfolio.vercel.app/)
+- [About](https://prince-monga-portfolio.vercel.app/about)
+- [Projects](https://prince-monga-portfolio.vercel.app/projects)
+- [Blog](https://prince-monga-portfolio.vercel.app/blog)
+- [Journey](https://prince-monga-portfolio.vercel.app/journey)
+- [Journal](https://prince-monga-portfolio.vercel.app/journal)
+- [Streak](https://prince-monga-portfolio.vercel.app/streak)
+- [Services](https://prince-monga-portfolio.vercel.app/services)
+- [Contact](https://prince-monga-portfolio.vercel.app/contact)
+
+## Discovery
+
+- [Sitemap](https://prince-monga-portfolio.vercel.app/sitemap.xml)
+- [Robots policy](https://prince-monga-portfolio.vercel.app/robots.txt)
+- [ARD manifest](https://prince-monga-portfolio.vercel.app/.well-known/ard.json)

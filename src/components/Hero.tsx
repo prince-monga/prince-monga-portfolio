@@ -23,7 +23,8 @@ export default function Hero() {
   const pointerFrameRef = useRef<number | null>(null)
   const pointerValuesRef = useRef({ x: 0, y: 0 })
   const profileImage = data?.data.profile_image_url
-  const profileImageAlt = data?.data.profile_image_alt ?? ''
+  const profileImageAlt = data?.data.profile_image_alt?.trim()
+    || `Profile photo of ${settings.displayName}`
   const twitterUrl = settings.twitterUrl.trim()
 
   const handleVisualMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -98,7 +99,7 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-8 flex items-center gap-2.5" aria-label="Social profiles">
+          <div className="mt-8 flex items-center gap-2.5" role="group" aria-label="Social profiles">
             <span className="mr-1 text-xs text-neutral-500 dark:text-neutral-500">Find me</span>
             <a href={settings.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${settings.displayName} on GitHub`} className="hero-social-link">
               <Github size={17} />
@@ -120,7 +121,6 @@ export default function Hero() {
         <div
           ref={visualRef}
           className="hero-visual surface-card"
-          aria-label={`${settings.displayName} developer workspace`}
           onPointerMove={handleVisualMove}
           onPointerLeave={resetVisual}
         >
@@ -133,9 +133,15 @@ export default function Hero() {
                 src={profileImage}
                 alt={profileImageAlt}
                 className="h-full w-full object-cover"
+                loading="eager"
+                fetchPriority="high"
               />
             ) : (
-              <div className="hero-workspace" aria-label="Prince Monga software and cybersecurity workspace">
+              <div
+                className="hero-workspace"
+                role="img"
+                aria-label="Illustration of Prince Monga's software development workspace"
+              >
                 <div className="hero-core">
                   <div className="hero-core-ring hero-core-ring-a" aria-hidden="true" />
                   <div className="hero-core-ring hero-core-ring-b" aria-hidden="true" />

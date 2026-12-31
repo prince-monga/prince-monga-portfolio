@@ -40,11 +40,12 @@ export default function PageMeta({
     : `${title} | ${settings.displayName}`
 
   const base = siteConfig.canonicalUrl.replace(/\/$/, '')
-  const canonical = base ? `${base}${slug ? `/${slug}` : ''}` : undefined
+  const canonical = !noindex && base ? `${base}${slug ? `/${slug}` : '/'}` : undefined
 
   const socialImage = ogImage || data?.data.og_image_url || siteConfig.ogImage || undefined
 
-  const hasGsc = Boolean(siteConfig.gscVerification)
+  const gscVerification = import.meta.env.VITE_GOOGLE_SITE_VERIFICATION?.trim()
+    || siteConfig.gscVerification
   const jsonLd = structuredData
     ? JSON.stringify(structuredData).replace(/</g, '\\u003c')
     : undefined
@@ -55,15 +56,13 @@ export default function PageMeta({
       <meta name="description" content={description} />
 
       {/* Indexing control */}
-      {noindex && <meta name="robots" content="noindex, nofollow" />}
+      <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
 
       {/* Canonical */}
       {canonical && <link rel="canonical" href={canonical} />}
 
       {/* Google Search Console verification — only rendered when value is set */}
-      {hasGsc && (
-        <meta name="google-site-verification" content={siteConfig.gscVerification} />
-      )}
+      {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
 
       {/* Open Graph */}
       <meta property="og:site_name" content={settings.displayName} />

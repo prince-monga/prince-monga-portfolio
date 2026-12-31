@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="ard" type="application/ard+json" href="/.well-known/ard.json" />
 
     <!--
       SEO NOTE — Client-Side Rendering Limitation:
@@ -19,20 +20,22 @@
     <!-- Fallback title and description — overridden per-page by react-helmet-async -->
     <title>Prince Monga | Full-Stack Developer &amp; Cybersecurity Learner</title>
     <meta
+      data-rh="true"
       name="description"
       content="Prince Monga is a full-stack developer and cybersecurity learner from Gurugram, India. Building web applications with React, Java, and Python while documenting the journey openly."
     />
 
     <!--
-      CANONICAL: Set siteConfig.canonicalUrl in src/data/content.ts once you have a domain.
-      The canonical tag is injected per-page by PageMeta.tsx when canonicalUrl is configured.
+      The canonical URL defaults to the production Vercel domain and may be overridden
+      with VITE_SITE_URL. PageMeta injects the route-specific canonical in the SPA.
     -->
 
     <!-- Open Graph fallback — per-page values injected by PageMeta.tsx -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Prince Monga" />
-    <meta property="og:title" content="Prince Monga | Full-Stack Developer &amp; Cybersecurity Learner" />
+    <meta data-rh="true" property="og:type" content="website" />
+    <meta data-rh="true" property="og:site_name" content="Prince Monga" />
+    <meta data-rh="true" property="og:title" content="Prince Monga | Full-Stack Developer &amp; Cybersecurity Learner" />
     <meta
+      data-rh="true"
       property="og:description"
       content="Full-stack developer and cybersecurity learner — React, Java, Python, and network security."
     />
@@ -42,16 +45,17 @@
     -->
 
     <!-- Twitter / X Card fallback -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Prince Monga | Full-Stack Developer &amp; Cybersecurity Learner" />
+    <meta data-rh="true" name="twitter:card" content="summary_large_image" />
+    <meta data-rh="true" name="twitter:title" content="Prince Monga | Full-Stack Developer &amp; Cybersecurity Learner" />
     <meta
+      data-rh="true"
       name="twitter:description"
       content="Full-stack developer and cybersecurity learner — React, Java, Python, and network security."
     />
 
     <!--
-      GOOGLE SEARCH CONSOLE: Set siteConfig.gscVerification in src/data/content.ts
-      to the value from your GSC verification meta tag. It will be injected by PageMeta.tsx.
+      GOOGLE SEARCH CONSOLE: Set VITE_GOOGLE_SITE_VERIFICATION to the value from
+      your actual GSC verification meta tag. It is injected by PageMeta.tsx.
     -->
 
     <!-- Favicon -->

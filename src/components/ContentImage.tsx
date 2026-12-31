@@ -5,9 +5,18 @@ interface ContentImageProps {
   alt: string
   className: string
   fallback?: ReactNode
+  loading?: 'eager' | 'lazy'
+  fetchPriority?: 'high' | 'low' | 'auto'
 }
 
-export default function ContentImage({ src, alt, className, fallback = null }: ContentImageProps) {
+export default function ContentImage({
+  src,
+  alt,
+  className,
+  fallback = null,
+  loading = 'lazy',
+  fetchPriority,
+}: ContentImageProps) {
   const [unavailable, setUnavailable] = useState(false)
 
   useEffect(() => setUnavailable(false), [src])
@@ -18,7 +27,8 @@ export default function ContentImage({ src, alt, className, fallback = null }: C
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={loading}
+      fetchPriority={fetchPriority}
       decoding="async"
       onError={() => setUnavailable(true)}
       className={className}

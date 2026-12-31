@@ -22,7 +22,7 @@ export default function AboutPage() {
           {data?.data.profile_image_url ? (
             <ContentImage
               src={data.data.profile_image_url}
-              alt={data.data.profile_image_alt}
+              alt={data.data.profile_image_alt.trim() || 'Profile photo of Prince Monga'}
               className="about-profile-image"
             />
           ) : (
@@ -38,7 +38,7 @@ export default function AboutPage() {
           </div>
         </header>
 
-        <div className="about-facts" aria-label="Profile highlights">
+        <div className="about-facts" role="group" aria-label="Profile highlights">
           <div>
             <MapPin size={16} aria-hidden="true" />
             <span><small>Based in</small>{siteConfig.location}</span>

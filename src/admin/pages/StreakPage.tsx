@@ -261,7 +261,7 @@ export default function StreakPage() {
               })}
             </div>
 
-            <div className="flex gap-px" aria-label="Daily activity calendar">
+            <div className="flex gap-px" role="group" aria-label="Daily activity calendar">
               <div className="flex w-6 shrink-0 flex-col gap-1 text-[9px] leading-6 text-neutral-600 xl:w-[18px] xl:leading-5" aria-hidden="true">
                 {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((label, dayIndex) => (
                   <span key={dayIndex} className="h-6 xl:h-5">

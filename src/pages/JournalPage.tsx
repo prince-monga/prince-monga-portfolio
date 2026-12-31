@@ -42,7 +42,7 @@ function EntryCard({ entry }: { entry: ApiDailyLog }) {
         <figure className="mb-4">
           <ContentImage
             src={entry.image_url}
-            alt={entry.image_alt_text}
+            alt={entry.image_alt_text.trim() || entry.summary}
             className="max-h-[28rem] w-full rounded-md border border-neutral-200 object-cover dark:border-neutral-800"
           />
           {entry.image_caption && (

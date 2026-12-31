@@ -16,7 +16,8 @@ export const API_BASE = configuredApiOrigin
   : import.meta.env.DEV
     ? '/api/v1'
     : 'https://prince-monga-portfolio.onrender.com/api/v1'
-export const SITE_URL = configuredSiteOrigin ?? ''
+export const SITE_URL = configuredSiteOrigin
+  || (import.meta.env.PROD ? 'https://prince-monga-portfolio.vercel.app' : '')
 
 export function resolveMediaUrl(url: string): string {
   if (!url.startsWith('/api/v1/media/')) return url

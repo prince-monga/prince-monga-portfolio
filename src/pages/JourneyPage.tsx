@@ -99,7 +99,7 @@ export default function JourneyPage() {
           </p>
         </header>
 
-        <div className="journey-overview" aria-label="Journey overview">
+        <div className="journey-overview" role="group" aria-label="Journey overview">
           <div>
             <span>Now</span>
             <strong>Tech Intern</strong>
@@ -181,7 +181,7 @@ export default function JourneyPage() {
                     <figure className="mt-4 max-w-xl">
                       <ContentImage
                         src={ev.imageUrl}
-                        alt={ev.imageAlt ?? ''}
+                        alt={ev.imageAlt?.trim() || ev.title}
                         className="max-h-96 w-full rounded-lg border border-neutral-200 object-cover dark:border-neutral-800"
                       />
                       {ev.imageCaption && (

@@ -15,6 +15,7 @@ export default function NotFoundPage() {
       <PageMeta
         title="Page not found | Prince Monga"
         description="This page doesn't exist. Head back to Prince Monga's website."
+        noindex
       />
 
       <main
