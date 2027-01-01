@@ -18,6 +18,18 @@ const safeWebUrlSchema = z.string().url().refine(value => {
   return /^https?:\/\//i.test(value)
 }, 'URL must use HTTP or HTTPS')
 const optionalSafeWebUrlSchema = safeWebUrlSchema.optional().or(z.literal(''))
+const safeImageUrlSchema = z.string().refine(value => {
+  if (value.startsWith('/')) {
+    return /^\/(?!\/)(?!api\/v1\/media\/)[^\\\s?#]+\.(?:jpe?g|png|webp|gif|avif)$/i.test(value) ||
+      /^\/api\/v1\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp|gif)$/i.test(value)
+  }
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol)
+  } catch {
+    return false
+  }
+}, 'Image URL must use HTTP, HTTPS, or a same-site path')
+const optionalImageUrlSchema = safeImageUrlSchema.optional().or(z.literal(''))
 const projectGalleryImageSchema = z.object({
   asset_id: z.number().int().positive(),
   alt_text: z.string().max(300),
@@ -71,7 +83,7 @@ export const createBlogPostSchema = z.object({
   tags:             z.array(z.string().min(1).max(100)).max(20).default([]),
   seo_title:        z.string().max(70).optional(),
   meta_description: z.string().max(160).optional(),
-  cover_image_url:  optionalSafeWebUrlSchema,
+  cover_image_url:  optionalImageUrlSchema,
   cover_image_asset_id: z.number().int().positive().nullable().optional(),
   cover_image_alt: z.string().max(300).optional(),
   article_images: z.array(articleImageSchema).max(20).default([]),

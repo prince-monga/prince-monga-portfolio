@@ -24,6 +24,12 @@ function extractCoverImage(content: string, coverImageUrl?: string | null): stri
   return match?.[1]
 }
 
+function isSafeArticleImageUrl(url: string) {
+  return /^https:\/\//i.test(url) ||
+    /^\/(?!\/)(?!api\/v1\/media\/)[^\\\s?#]+\.(?:jpe?g|png|webp|gif|avif)$/i.test(url) ||
+    /^\/api\/v1\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp|gif)$/i.test(url)
+}
+
 function extractTableOfContents(content: string) {
   return content
     .split(/\r?\n/)
@@ -52,7 +58,7 @@ function renderInline(text: string): React.ReactNode {
       const imageMatch = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/)
       if (imageMatch) {
         const src = imageMatch[2].trim()
-        if (/^https:\/\//i.test(src)) {
+        if (isSafeArticleImageUrl(src)) {
           parts.push(
             <ContentImage
               key={key++}

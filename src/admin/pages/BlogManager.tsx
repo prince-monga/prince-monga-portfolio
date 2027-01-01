@@ -338,6 +338,7 @@ export default function BlogManager() {
                     }))
                   }}
                   onUploadingChange={setCoverUploading}
+                  allowUrl
                 />
                 <ImageManager
                   label="Article images"

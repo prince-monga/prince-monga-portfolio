@@ -19,6 +19,7 @@ interface ImageManagerProps {
   onUploadingChange?: (uploading: boolean) => void
   multiple?: boolean
   maxImages?: number
+  allowUrl?: boolean
 }
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024
@@ -36,10 +37,12 @@ export default function ImageManager({
   onUploadingChange,
   multiple = false,
   maxImages = 12,
+  allowUrl = false,
 }: ImageManagerProps) {
   const [pending, setPending] = useState<PendingUpload[]>([])
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
   const pendingRef = useRef<PendingUpload[]>([])
   const inputId = useId()
 
@@ -127,6 +130,27 @@ export default function ImageManager({
     }
   }
 
+  function addImageUrl() {
+    const url = imageUrl.trim()
+    let valid =
+      /^\/(?!\/)(?!api\/v1\/media\/)[^\\\s?#]+\.(?:jpe?g|png|webp|gif|avif)$/i.test(url) ||
+      /^\/api\/v1\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp|gif)$/i.test(url)
+    if (!valid) {
+      try {
+        valid = ['http:', 'https:'].includes(new URL(url).protocol)
+      } catch {
+        valid = false
+      }
+    }
+    if (!valid) {
+      setError('Enter an HTTP(S) image URL or a same-site image path.')
+      return
+    }
+    onChange([{ asset_id: 0, url, alt_text: '', caption: '' }])
+    setError('')
+    setImageUrl('')
+  }
+
   function moveImage(index: number, offset: -1 | 1) {
     const destination = index + offset
     if (destination < 0 || destination >= images.length) return
@@ -155,6 +179,26 @@ export default function ImageManager({
         {uploading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Upload size={16} aria-hidden="true" />}
         {uploading ? 'Uploading image…' : multiple ? 'Choose images' : 'Choose image'}
       </label>
+      {allowUrl && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="url"
+            value={imageUrl}
+            onChange={event => setImageUrl(event.target.value)}
+            onKeyDown={event => event.key === 'Enter' && (event.preventDefault(), addImageUrl())}
+            placeholder="https://… or /image.png"
+            aria-label={`${label} URL`}
+            className="min-h-10 min-w-0 flex-1 rounded-md border border-neutral-700 bg-neutral-800 px-3 text-sm text-neutral-100 placeholder-neutral-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="button"
+            onClick={addImageUrl}
+            className="min-h-10 rounded-md border border-neutral-700 px-3 text-sm text-neutral-200 transition-colors hover:border-neutral-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+          >
+            Use image URL
+          </button>
+        </div>
+      )}
       <input
         id={inputId}
         type="file"

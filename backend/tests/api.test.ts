@@ -9,6 +9,7 @@ import {
   createDailyLogSchema,
   createJourneyEventSchema,
   createProjectSchema,
+  updateBlogPostSchema,
   updateSiteSettingsSchema,
 } from '../src/schemas'
 
@@ -159,6 +160,18 @@ describe('Query parameter validation', () => {
             ...validPost,
             cover_image_url: 'javascript:alert(1)',
           }).success).toBe(false)
+        })
+
+        it('accepts same-site image paths and API media URLs while rejecting protocol-relative URLs', () => {
+          expect(createBlogPostSchema.safeParse({
+            ...validPost,
+            cover_image_url: '/ai-in-2027-cover.png',
+            cover_image_alt: 'AI in 2027 feature image',
+          }).success).toBe(true)
+          expect(updateBlogPostSchema.safeParse({ cover_image_url: '/bc634a55-c989-44d0-9326-19dd1ecb8b5b.png' }).success).toBe(true)
+          expect(updateBlogPostSchema.safeParse({ cover_image_url: '/api/v1/media/123e4567-e89b-12d3-a456-426614174000.png' }).success).toBe(true)
+          expect(updateBlogPostSchema.safeParse({ cover_image_url: '//images.example.test/cover.png' }).success).toBe(false)
+          expect(updateBlogPostSchema.safeParse({ cover_image_url: 'javascript:alert(1)' }).success).toBe(false)
         })
 
         it('rejects invalid asset IDs and oversized article galleries', () => {
@@ -452,6 +465,62 @@ describe('POST /api/v1/admin/blog URL validation', () => {
         cover_image_asset_id: null,
         article_images: [],
         status: 'published',
+      }))
+    } finally {
+      repositorySpy.mockRestore()
+    }
+  })
+})
+
+describe('PATCH /api/v1/admin/blog/:id', () => {
+  it('saves edited content and an uploaded-media cover URL', async () => {
+    const post: BlogPost = {
+      id: 13,
+      title: 'Edited post',
+      slug: 'edited-post',
+      excerpt: 'Updated excerpt',
+      content: 'Updated content',
+      category: 'Engineering',
+      tags: [],
+      seo_title: null,
+      meta_description: null,
+      cover_image_url: '/api/v1/media/123e4567-e89b-12d3-a456-426614174000.png',
+      cover_image_asset_id: null,
+      cover_image_alt: 'Uploaded post cover',
+      article_images: [],
+      status: 'published',
+      published_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+    const repositorySpy = jest.spyOn(blogRepository, 'updatePost').mockResolvedValue(post)
+    const token = jwt.sign(
+      { adminId: 1, email: 'admin@example.test' },
+      process.env.JWT_SECRET as string
+    )
+
+    try {
+      const res = await request(app)
+        .patch('/api/v1/admin/blog/13')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: post.title,
+          content: post.content,
+          cover_image_url: post.cover_image_url,
+          cover_image_asset_id: null,
+          cover_image_alt: post.cover_image_alt,
+        })
+
+      expect(res.status).toBe(200)
+      expect(res.body).toMatchObject({
+        success: true,
+        data: { title: post.title, cover_image_url: post.cover_image_url },
+      })
+      expect(repositorySpy).toHaveBeenCalledWith(13, expect.objectContaining({
+        title: post.title,
+        content: post.content,
+        cover_image_url: post.cover_image_url,
+        cover_image_asset_id: null,
       }))
     } finally {
       repositorySpy.mockRestore()
