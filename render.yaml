@@ -3,7 +3,7 @@ services:
     name: prince-monga-portfolio
     runtime: node
     rootDir: backend
-    buildCommand: npm ci --include=dev && npm run migrate && npm run build
+    buildCommand: npm install && npm run migrate && npm run build
     startCommand: npm start
     healthCheckPath: /api/v1/health
     envVars:
